@@ -4,7 +4,7 @@ A single-page personal portfolio website for **Khushbu Patel**, Real Estate Chan
 
 Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It's ready to host on **GitHub Pages**.
 
-> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/khushbu-patel/` (GitHub account `khushbupatelrealtor`, repository `khushbu-patel`). Two background photos are still Unsplash stock photos.
+> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). Two background photos are still Unsplash stock photos.
 
 ---
 
@@ -87,7 +87,7 @@ Then open <http://localhost:8080>. (Opening `index.html` by double-click also wo
 
 ### 1. Website address
 
-The address is already set to `https://khushbupatelrealtor.github.io/khushbu-patel/`, so create the GitHub repository with exactly the name **`khushbu-patel`**. If you use a different repository name or a custom domain, Find & Replace that address with the new one (VS Code: `Cmd/Ctrl + Shift + H`). It appears in:
+The address is already set to `https://khushbupatelrealtor.github.io/`, so create the GitHub repository with exactly the name **`khushbupatelrealtor.github.io`**. If you use a different repository name or a custom domain, Find & Replace that address with the new one (VS Code: `Cmd/Ctrl + Shift + H`). It appears in:
 
 - `index.html`: canonical link, Open Graph / Twitter tags (including the share image) and the JSON-LD block
 - `robots.txt` and `sitemap.xml`
@@ -164,11 +164,11 @@ const CONFIG = {
 
 ### Option A: upload in the browser (no Git needed)
 
-1. Sign in to [github.com](https://github.com) and create a **new public repository**, e.g. `khushbu-patel`.
+1. Sign in to [github.com](https://github.com) and create a **new public repository**, `khushbupatelrealtor.github.io` (this name gives the short address).
 2. Click **Add file → Upload files**. Drag in the files and the `assets` folder (leave out `luxury-estate` and `.claude` unless you want them public). Click **Commit changes**.
    - `.nojekyll` is a hidden file. If it doesn't upload, create it on GitHub: **Add file → Create new file**, name it `.nojekyll`, leave it empty and commit.
 3. Open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, pick branch **`main`** and folder **`/ (root)`**, and click **Save**.
-4. After 1–2 minutes the site is live at `https://khushbupatelrealtor.github.io/khushbu-patel/`. Now do [Before you launch → step 1](#1-website-address-required).
+4. After 1–2 minutes the site is live at `https://khushbupatelrealtor.github.io/`. Now do [Before you launch → step 1](#1-website-address-required).
 
 ### Option B: Git command line
 
@@ -177,13 +177,12 @@ git init
 git add .
 git commit -m "Launch portfolio website"
 git branch -M main
-git remote add origin https://github.com/khushbupatelrealtor/khushbu-patel.git
+git remote add origin https://github.com/khushbupatelrealtor/khushbupatelrealtor.github.io.git
 git push -u origin main
 ```
 
 Then enable Pages as in step 3 above.
 
-> **Tip:** name the repository `khushbupatelrealtor.github.io` to get the shorter address `https://khushbupatelrealtor.github.io/`.
 
 ### Custom domain (e.g. `khushbupatel.in`)
 
