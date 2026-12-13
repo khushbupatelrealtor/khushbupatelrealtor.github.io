@@ -1,0 +1,530 @@
+/* ==========================================================================
+   Khushbu Patel — Real Estate Channel Partner
+   script.js  (vanilla JavaScript, no dependencies)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   SITE CONFIG — edit these values
+   -------------------------------------------------------------------------- */
+const CONFIG = {
+  // WhatsApp number in international format, digits only (91 = India).
+  whatsappNumber: '918320053933',
+
+  // Optional: a form backend URL (e.g. https://formspree.io/f/xxxxxxx).
+  // Leave empty to send enquiries through WhatsApp instead.
+  formEndpoint: '',
+
+  // Testimonial autoplay interval in milliseconds (0 = off).
+  carouselInterval: 6500,
+};
+
+(() => {
+  'use strict';
+
+  const $ = (selector, scope = document) => scope.querySelector(selector);
+  const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover)').matches;
+  const whatsappLink = (text) =>
+    `https://wa.me/${CONFIG.whatsappNumber}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
+  /* ------------------------------------------------------------------------
+     Footer year
+     ------------------------------------------------------------------------ */
+  $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
+
+  /* ------------------------------------------------------------------------
+     WhatsApp links with pre-filled messages  (data-wa="message")
+     ------------------------------------------------------------------------ */
+  $$('[data-wa]').forEach((link) => { link.href = whatsappLink(link.dataset.wa); });
+
+  /* ------------------------------------------------------------------------
+     Header state + back-to-top button
+     ------------------------------------------------------------------------ */
+  const header = $('#header');
+  const toTop = $('.to-top');
+  let ticking = false;
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.classList.toggle('is-scrolled', y > 40);
+    toTop.classList.toggle('is-visible', y > 700);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
+  }, { passive: true });
+  onScroll();
+
+  toTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  /* ------------------------------------------------------------------------
+     Mobile menu
+     ------------------------------------------------------------------------ */
+  const menuToggle = $('.menu-toggle');
+  const mobileMenu = $('#mobile-menu');
+  const pageRegions = [$('#main'), $('.footer')];
+
+  const setMenu = (open) => {
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    mobileMenu.classList.toggle('is-open', open);
+    mobileMenu.inert = !open;
+    pageRegions.forEach((region) => { region.inert = open; });
+    header.classList.toggle('menu-open', open);
+    document.body.classList.toggle('no-scroll', open);
+  };
+
+  menuToggle.addEventListener('click', () => {
+    setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  mobileMenu.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
+      setMenu(false);
+      menuToggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 1181px)').addEventListener('change', (event) => {
+    if (event.matches) setMenu(false);
+  });
+
+  /* ------------------------------------------------------------------------
+     Active navigation link while scrolling
+     ------------------------------------------------------------------------ */
+  const navLinks = $$('.nav__link');
+  const setActiveLink = (id) => {
+    navLinks.forEach((link) => {
+      const active = link.getAttribute('href') === `#${id}`;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  if ('IntersectionObserver' in window) {
+    const navIds = navLinks.map((link) => link.getAttribute('href').slice(1));
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const { id } = entry.target;
+        if (navIds.includes(id)) setActiveLink(id);
+        else if (id === 'home') setActiveLink(null);
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    $$('main section[id]').forEach((section) => spy.observe(section));
+  }
+
+  /* ------------------------------------------------------------------------
+     Scroll reveal animations
+     ------------------------------------------------------------------------ */
+  // Give every content block an entrance animation without touching the markup.
+  // [selector, variant, stagger step in seconds, items per row before the delay restarts]
+  const autoReveal = [
+    ['.section-head > *', 'up', 0.1, 4],
+    ['.about__content > *', 'up', 0.08, 8],
+    ['.journey__head, .journey__list > li', 'up', 0.08, 6],
+    ['.process__intro > *', 'up', 0.1, 6],
+    ['.filters', 'up', 0, 1],
+    ['.projects__grid > .project-card', 'up', 0.1, 3],
+    ['.projects__foot', 'up', 0, 1],
+    ['.why__quote', 'zoom', 0, 1],
+    ['.why__content > :not(.why__list)', 'up', 0.08, 6],
+    ['.carousel', 'zoom', 0, 1],
+    ['.stats__grid > li', 'up', 0.1, 4],
+    ['.award-feature__media', 'left', 0, 1],
+    ['.award-feature__body', 'right', 0, 1],
+    ['.contact__info > *', 'left', 0.08, 8],
+    ['.footer__brand, .footer__col', 'up', 0.1, 4],
+    ['.footer > .container:not(:first-child)', 'fade', 0, 1],
+    ['.areas__viewport', 'fade', 0, 1],
+  ];
+  // Parents that already animate as one block: tag their children instead of the parent
+  $$('.journey[data-reveal], .stats__grid[data-reveal], .award-feature[data-reveal]').forEach((el) => {
+    el.removeAttribute('data-reveal');
+  });
+  autoReveal.forEach(([selector, variant, step, perRow]) => {
+    const groups = new Map();
+    $$(selector).forEach((el) => {
+      if (el.hasAttribute('data-reveal') || el.closest('[data-reveal]')) return;
+      el.setAttribute('data-reveal', variant === 'up' ? '' : variant);
+      const list = groups.get(el.parentElement) || [];
+      list.push(el);
+      groups.set(el.parentElement, list);
+    });
+    groups.forEach((list) => list.forEach((el, i) => {
+      if (step) el.style.setProperty('--reveal-delay', `${((i % perRow) * step).toFixed(2)}s`);
+    }));
+  });
+
+  const revealEls = $$('[data-reveal]');
+
+  // Stagger children of [data-reveal-group] (4 per row)
+  $$('[data-reveal-group]').forEach((group) => {
+    $$('[data-reveal]', group).forEach((el, i) => {
+      el.style.setProperty('--reveal-delay', `${(i % 4) * 0.09}s`);
+    });
+  });
+
+  const finishReveal = (el) => {
+    el.removeAttribute('data-reveal');
+    el.classList.remove('is-visible');
+    el.style.removeProperty('--reveal-delay');
+  };
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const revealer = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        observer.unobserve(el);
+        el.classList.add('is-visible');
+        // Once the animation is done, hand control back to the element's own styles
+        const delay = parseFloat(el.style.getPropertyValue('--reveal-delay')) || 0;
+        window.setTimeout(() => finishReveal(el), (delay + 1.1) * 1000);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    revealEls.forEach((el) => revealer.observe(el));
+  } else {
+    revealEls.forEach(finishReveal);
+  }
+
+  /* ------------------------------------------------------------------------
+     Animated counters  (data-count="500")
+     ------------------------------------------------------------------------ */
+  const counters = $$('[data-count]');
+  const formatNumber = new Intl.NumberFormat('en-IN');
+
+  const animateCounter = (el) => {
+    const target = parseInt(el.dataset.count, 10) || 0;
+    const duration = 1800;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = formatNumber.format(Math.round(target * eased));
+      if (progress < 1) window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  };
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    counters.forEach((el) => { el.textContent = '0'; });
+    const counterObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        animateCounter(entry.target);
+      });
+    }, { threshold: 0.5 });
+    counters.forEach((el) => counterObserver.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
+     Reusable filter buttons
+     ------------------------------------------------------------------------ */
+  const replayEntrance = (el) => {
+    if (el.hasAttribute('data-reveal')) finishReveal(el);
+    el.classList.remove('is-entering');
+    void el.offsetWidth; // restart the CSS animation
+    el.classList.add('is-entering');
+  };
+
+  const setupFilter = ({ buttons, items, attr, matches, onChange }) => {
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = button.dataset[attr];
+        buttons.forEach((b) => {
+          const active = b === button;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        let shown = 0;
+        items.forEach((item) => {
+          const visible = value === 'all' || matches(item, value);
+          item.hidden = !visible;
+          if (visible) { shown += 1; if (!reduceMotion) replayEntrance(item); }
+        });
+        if (onChange) onChange(value, shown);
+      });
+    });
+  };
+
+  /* Featured projects */
+  const projectStatus = $('#projects-status');
+  setupFilter({
+    buttons: $$('[data-filter]'),
+    items: $$('.project-card'),
+    attr: 'filter',
+    matches: (card, value) => card.dataset.category.split(' ').includes(value),
+    onChange: (value, shown) => {
+      projectStatus.textContent = `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}`;
+    },
+  });
+
+  /* ------------------------------------------------------------------------
+     Testimonials carousel (CSS scroll-snap + buttons, dots & autoplay)
+     ------------------------------------------------------------------------ */
+  const carousel = $('.carousel');
+  if (carousel) {
+    const track = $('.carousel__track', carousel);
+    const slides = $$('.t-card', track);
+    const dotsWrap = $('.carousel__dots', carousel);
+    let dots = [];
+    let pages = 1;
+    let timer = null;
+
+    const stepSize = () => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return slides[0].getBoundingClientRect().width + gap;
+    };
+    const currentPage = () => Math.min(pages - 1, Math.round(track.scrollLeft / stepSize()));
+    const goTo = (page) => {
+      const target = ((page % pages) + pages) % pages;
+      track.scrollTo({ left: target * stepSize(), behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+    const updateDots = () => {
+      const page = currentPage();
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === page);
+        dot.setAttribute('aria-current', i === page ? 'true' : 'false');
+      });
+    };
+    const buildDots = () => {
+      const perView = Math.max(1, Math.round(track.clientWidth / stepSize()));
+      pages = Math.max(1, slides.length - perView + 1);
+      dotsWrap.innerHTML = '';
+      dots = Array.from({ length: pages }, (_, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel__dot';
+        dot.setAttribute('aria-label', `Go to testimonial ${i + 1}`);
+        dot.addEventListener('click', () => { goTo(i); restart(); });
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+      updateDots();
+    };
+
+    const stop = () => { window.clearInterval(timer); timer = null; };
+    const start = () => {
+      if (reduceMotion || !CONFIG.carouselInterval || timer) return;
+      timer = window.setInterval(() => goTo(currentPage() + 1), CONFIG.carouselInterval);
+    };
+    const restart = () => { stop(); start(); };
+
+    $('[data-carousel-prev]', carousel).addEventListener('click', () => { goTo(currentPage() - 1); restart(); });
+    $('[data-carousel-next]', carousel).addEventListener('click', () => { goTo(currentPage() + 1); restart(); });
+
+    let scrollFrame = null;
+    track.addEventListener('scroll', () => {
+      window.cancelAnimationFrame(scrollFrame);
+      scrollFrame = window.requestAnimationFrame(updateDots);
+    }, { passive: true });
+
+    // Pause while the visitor is reading or interacting
+    ['mouseenter', 'focusin', 'touchstart'].forEach((type) => carousel.addEventListener(type, stop, { passive: true }));
+    ['mouseleave', 'focusout'].forEach((type) => carousel.addEventListener(type, start));
+
+    // Only autoplay while the carousel is on screen
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), { threshold: 0.35 })
+        .observe(carousel);
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(buildDots, 200);
+    });
+    buildDots();
+  }
+
+  /* ------------------------------------------------------------------------
+     YouTube facade — loads the player only when clicked
+     ------------------------------------------------------------------------ */
+  $$('.yt').forEach((wrapper) => {
+    const button = $('.yt__play', wrapper);
+    button.addEventListener('click', () => {
+      const id = wrapper.dataset.youtubeId.trim();
+      if (!id) {
+        window.open(wrapper.dataset.channel, '_blank', 'noopener');
+        return;
+      }
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+      iframe.title = button.getAttribute('aria-label') || 'YouTube video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      wrapper.replaceChildren(iframe);
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     Enquiry form
+     ------------------------------------------------------------------------ */
+  const form = $('#enquiry-form');
+  const toast = $('.toast');
+  let toastTimer = null;
+
+  const showToast = (message, isError = false) => {
+    toast.textContent = message;
+    toast.classList.toggle('is-error', isError);
+    toast.classList.add('is-visible');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 5000);
+  };
+
+  // "Schedule Site Visit" buttons pre-fill the form
+  $$('[data-site-visit]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      if (!form) return;
+      form.elements.interest.value = 'Schedule a Site Visit';
+      const project = trigger.dataset.project;
+      if (project) {
+        form.elements.message.value = `I'd like to schedule a site visit for ${project}. Please share available slots.`;
+      }
+      if (canHover) {
+        window.setTimeout(() => form.elements.name.focus({ preventScroll: true }), 800);
+      }
+    });
+  });
+
+  if (form) {
+    const rules = {
+      name: (value) => value.trim().length >= 2 || 'Please enter your full name.',
+      phone: (value) => {
+        const digits = value.replace(/\D/g, '');
+        return (/^[+\d\s()-]+$/.test(value.trim()) && digits.length >= 10 && digits.length <= 15)
+          || 'Please enter a valid phone number (at least 10 digits).';
+      },
+      email: (value) => !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
+        || 'Please enter a valid email address.',
+      interest: (value) => Boolean(value) || 'Please select what you are looking for.',
+      consent: (value, field) => field.checked || 'Please agree so I can get back to you.',
+    };
+
+    const validateField = (field) => {
+      const rule = rules[field.name];
+      if (!rule) return true;
+      const result = rule(field.value, field);
+      const valid = result === true;
+      const wrapper = field.closest('.field');
+      const error = wrapper && $('.field__error', wrapper);
+      if (wrapper) wrapper.classList.toggle('has-error', !valid);
+      field.setAttribute('aria-invalid', String(!valid));
+      if (error) error.textContent = valid ? '' : result;
+      return valid;
+    };
+
+    // "Other" in a dropdown reveals a text box for a custom answer
+    $$('[data-other-toggle]', form).forEach((select) => {
+      const other = $('#' + select.dataset.otherToggle, form);
+      if (!other) return;
+      const sync = () => {
+        const show = select.value === 'Other';
+        other.hidden = !show;
+        if (show) other.focus();
+        else other.value = '';
+      };
+      select.addEventListener('change', sync);
+      form.addEventListener('reset', () => { other.hidden = true; });
+    });
+
+    // Re-validate a field as soon as the visitor fixes it
+    form.addEventListener('input', (event) => {
+      if (event.target.closest('.has-error')) validateField(event.target);
+    });
+    form.addEventListener('change', (event) => {
+      if (event.target.closest('.has-error')) validateField(event.target);
+    });
+    form.addEventListener('focusout', (event) => {
+      if (rules[event.target.name] && event.target.value && event.target.type !== 'checkbox') {
+        validateField(event.target);
+      }
+    });
+
+    // Optional fields are left out when empty (null), the blank line after the greeting is kept
+    const buildMessage = (data) => [
+      'Hello Khushbu, I would like to enquire about a property.',
+      '',
+      `*Name:* ${data.name}`,
+      `*Phone:* ${data.phone}`,
+      data.email ? `*Email:* ${data.email}` : null,
+      `*Looking for:* ${data.interest}`,
+      data.budget ? `*Budget:* ${data.budget}` : null,
+      data.location ? `*Preferred location:* ${data.location === 'Other' ? (data.location_other || 'Other') : data.location}` : null,
+      data.message ? `*Message:* ${data.message}` : null,
+    ].filter((line) => line !== null).join('\n');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const fields = $$('input, select, textarea', form).filter((field) => rules[field.name]);
+      const firstInvalid = fields.map((field) => (validateField(field) ? null : field)).find(Boolean);
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      const data = Object.fromEntries(
+        [...new FormData(form).entries()].map(([key, value]) => [key, String(value).trim()])
+      );
+
+      // Option A: send to a form service (Formspree, Web3Forms, Getform…)
+      if (CONFIG.formEndpoint) {
+        const submit = $('[type="submit"]', form);
+        submit.disabled = true;
+        try {
+          const response = await fetch(CONFIG.formEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(data),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          form.reset();
+          showToast('Thank you! Your enquiry has been sent. I will get back to you shortly.');
+        } catch (error) {
+          showToast('Sorry, something went wrong. Please call or WhatsApp me instead.', true);
+        } finally {
+          submit.disabled = false;
+        }
+        return;
+      }
+
+      // Option B (default): open WhatsApp with the enquiry pre-filled
+      window.open(whatsappLink(buildMessage(data)), '_blank', 'noopener');
+      form.reset();
+      showToast('Thank you! WhatsApp is opening with your enquiry details.');
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Video reviews: open the clip in a modal player
+     ------------------------------------------------------------------------ */
+  const videoModal = $('#video-modal');
+  if (videoModal && typeof videoModal.showModal === 'function') {
+    const player = $('.video-modal__player', videoModal);
+    $$('[data-video]').forEach((button) => {
+      button.addEventListener('click', () => {
+        player.poster = button.dataset.poster || '';
+        player.src = button.dataset.video;
+        videoModal.showModal();
+        player.play().catch(() => {});
+      });
+    });
+    $('[data-video-close]', videoModal).addEventListener('click', () => videoModal.close());
+    videoModal.addEventListener('click', (event) => {
+      if (event.target === videoModal) videoModal.close();
+    });
+    videoModal.addEventListener('close', () => {
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+    });
+  }
+})();

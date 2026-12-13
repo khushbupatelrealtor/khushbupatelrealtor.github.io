@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khushbupatelrealtor.github.io/khushbu-patel/sitemap.xml
