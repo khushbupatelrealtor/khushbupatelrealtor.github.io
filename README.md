@@ -168,7 +168,7 @@ const CONFIG = {
 2. Click **Add file → Upload files**. Drag in the files and the `assets` folder (leave out `luxury-estate` and `.claude` unless you want them public). Click **Commit changes**.
    - `.nojekyll` is a hidden file. If it doesn't upload, create it on GitHub: **Add file → Create new file**, name it `.nojekyll`, leave it empty and commit.
 3. Open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, pick branch **`main`** and folder **`/ (root)`**, and click **Save**.
-4. After 1–2 minutes the site is live at `https://khushbupatelrealtor.github.io/`. Now do [Before you launch → step 1](#1-website-address-required).
+4. After 1–2 minutes the site is live at `https://khushbupatelrealtor.github.io/`. Now do [Before you launch → step 1](#1-website-address).
 
 ### Option B: Git command line
 
@@ -191,7 +191,7 @@ Then enable Pages as in step 3 above.
    - For the root domain, four **A** records: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - For `www`, a **CNAME** record pointing to `khushbupatelrealtor.github.io`
 3. Tick **Enforce HTTPS** once it becomes available.
-4. Use the custom domain as the website address in [Before you launch → step 1](#1-website-address-required).
+4. Use the custom domain as the website address in [Before you launch → step 1](#1-website-address).
 
 ---
 

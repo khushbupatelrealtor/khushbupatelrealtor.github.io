@@ -277,6 +277,7 @@ const CONFIG = {
     let dots = [];
     let pages = 1;
     let timer = null;
+    let targetPage = null; // page a smooth scroll is still heading to
 
     const stepSize = () => {
       const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
@@ -284,9 +285,11 @@ const CONFIG = {
     };
     const currentPage = () => Math.min(pages - 1, Math.round(track.scrollLeft / stepSize()));
     const goTo = (page) => {
-      const target = ((page % pages) + pages) % pages;
-      track.scrollTo({ left: target * stepSize(), behavior: reduceMotion ? 'auto' : 'smooth' });
+      targetPage = ((page % pages) + pages) % pages;
+      track.scrollTo({ left: targetPage * stepSize(), behavior: reduceMotion ? 'auto' : 'smooth' });
     };
+    // Count from the target page so quick repeated clicks are not lost mid-scroll
+    const goBy = (step) => goTo((targetPage ?? currentPage()) + step);
     const updateDots = () => {
       const page = currentPage();
       dots.forEach((dot, i) => {
@@ -310,29 +313,46 @@ const CONFIG = {
       updateDots();
     };
 
+    // Autoplay runs only while the carousel is on screen and nobody is using it
+    let onScreen = !('IntersectionObserver' in window);
+    const busy = { hover: false, focus: false, touch: false };
     const stop = () => { window.clearInterval(timer); timer = null; };
     const start = () => {
       if (reduceMotion || !CONFIG.carouselInterval || timer) return;
-      timer = window.setInterval(() => goTo(currentPage() + 1), CONFIG.carouselInterval);
+      if (!onScreen || busy.hover || busy.focus || busy.touch) return;
+      timer = window.setInterval(() => goBy(1), CONFIG.carouselInterval);
     };
+    const setBusy = (key, value) => { busy[key] = value; if (value) stop(); else start(); };
     const restart = () => { stop(); start(); };
 
-    $('[data-carousel-prev]', carousel).addEventListener('click', () => { goTo(currentPage() - 1); restart(); });
-    $('[data-carousel-next]', carousel).addEventListener('click', () => { goTo(currentPage() + 1); restart(); });
+    $('[data-carousel-prev]', carousel).addEventListener('click', () => { goBy(-1); restart(); });
+    $('[data-carousel-next]', carousel).addEventListener('click', () => { goBy(1); restart(); });
 
     let scrollFrame = null;
+    let settleTimer = null;
     track.addEventListener('scroll', () => {
       window.cancelAnimationFrame(scrollFrame);
       scrollFrame = window.requestAnimationFrame(updateDots);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => { targetPage = null; }, 150);
     }, { passive: true });
 
     // Pause while the visitor is reading or interacting
-    ['mouseenter', 'focusin', 'touchstart'].forEach((type) => carousel.addEventListener(type, stop, { passive: true }));
-    ['mouseleave', 'focusout'].forEach((type) => carousel.addEventListener(type, start));
+    // (mouse only: a tap also fires "enter" on touch screens but never "leave")
+    carousel.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') setBusy('hover', true); });
+    carousel.addEventListener('pointerleave', () => setBusy('hover', false));
+    carousel.addEventListener('focusin', (event) => setBusy('focus', event.target.matches(':focus-visible')));
+    carousel.addEventListener('focusout', () => setBusy('focus', false));
+    carousel.addEventListener('touchstart', () => setBusy('touch', true), { passive: true });
+    ['touchend', 'touchcancel'].forEach((type) => carousel.addEventListener(type, () => setBusy('touch', false)));
 
     // Only autoplay while the carousel is on screen
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()), { threshold: 0.35 })
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) start();
+        else stop();
+      }, { threshold: 0.35 })
         .observe(carousel);
     }
 
@@ -379,15 +399,20 @@ const CONFIG = {
     toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 5000);
   };
 
-  // "Schedule Site Visit" buttons pre-fill the form
+  // "Schedule Site Visit" buttons pre-fill the form, keeping anything the visitor typed
+  let autoMessage = '';
   $$('[data-site-visit]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
       if (!form) return;
-      form.elements.interest.value = 'Schedule a Site Visit';
-      const project = trigger.dataset.project;
-      if (project) {
-        form.elements.message.value = `I'd like to schedule a site visit for ${project}. Please share available slots.`;
-      }
+      const { interest, message } = form.elements;
+      interest.value = 'Schedule a Site Visit';
+      interest.dispatchEvent(new Event('change', { bubbles: true })); // clears an old error
+      const { project } = trigger.dataset;
+      const typed = message.value.replace(autoMessage, '').trim();
+      autoMessage = project
+        ? `I'd like to schedule a site visit for ${project}. Please share available slots.`
+        : '';
+      message.value = [autoMessage, typed].filter(Boolean).join('\n\n');
       if (canHover) {
         window.setTimeout(() => form.elements.name.focus({ preventScroll: true }), 800);
       }
