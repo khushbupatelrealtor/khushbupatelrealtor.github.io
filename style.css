@@ -2799,3 +2799,11 @@ a.contact-item:hover { transform: translateX(4px); border-color: rgba(201, 161, 
   .project-card__status { left: 0.75rem; }
   .project-card__type { right: 0.75rem; }
 }
+
+/* Khushbu's photos: no long-press save menu or drag (works with script.js) */
+img[src*="/khushbu-patel-"] {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

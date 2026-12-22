@@ -39,6 +39,14 @@ const CONFIG = {
   $$('[data-wa]').forEach((link) => { link.href = whatsappLink(link.dataset.wa); });
 
   /* ------------------------------------------------------------------------
+     Khushbu's photos: no right-click, long-press or drag to save
+     (a deterrent only: screenshots cannot be blocked)
+     ------------------------------------------------------------------------ */
+  ['contextmenu', 'dragstart'].forEach((type) => document.addEventListener(type, (event) => {
+    if (event.target.closest?.('img[src*="/khushbu-patel-"]')) event.preventDefault();
+  }));
+
+  /* ------------------------------------------------------------------------
      Header state + back-to-top button
      ------------------------------------------------------------------------ */
   const header = $('#header');
