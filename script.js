@@ -69,6 +69,18 @@ const CONFIG = {
   });
 
   /* ------------------------------------------------------------------------
+     Phone action bar: appears once the hero buttons are gone, steps aside for the contact section
+     ------------------------------------------------------------------------ */
+  if ('IntersectionObserver' in window) {
+    const inView = new Set([$('.hero__cta')]);
+    const barWatcher = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => (isIntersecting ? inView.add(target) : inView.delete(target)));
+      document.body.classList.toggle('has-action-bar', inView.size === 0);
+    }, { rootMargin: '0px 0px -15% 0px' });
+    [$('.hero__cta'), $('#contact')].forEach((el) => barWatcher.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
      Mobile menu
      ------------------------------------------------------------------------ */
   const menuToggle = $('.menu-toggle');
