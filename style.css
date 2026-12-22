@@ -1640,7 +1640,7 @@ h1, h2, h3, h4 {
 .award-feature__badge {
   position: absolute;
   left: 1rem;
-  top: 1rem;
+  bottom: 1rem; /* clear of her face at every size */
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
