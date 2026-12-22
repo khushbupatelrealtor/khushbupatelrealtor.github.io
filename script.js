@@ -233,6 +233,171 @@ const CONFIG = {
   }
 
   /* ------------------------------------------------------------------------
+     Small icons and labels pop once when they scroll into view
+     ------------------------------------------------------------------------ */
+  const popSelectors = [
+    '.hl-icon', '.exp-card__icon', '.step__title .icon', '.why-item__icon', '.stat__icon',
+    '.award__icon', '.contact-item__icon', '.social-card__icon', '.wa-badge', '.journey__year',
+    '.t-card__avatar', '.award-feature__badge', '.project-card__status', '.project-card__type',
+    '.social-links a',
+  ];
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const popper = new IntersectionObserver((entries, observer) => {
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        observer.unobserve(target);
+        // Drop the class afterwards so the hover animations can take over
+        target.addEventListener('animationend', (event) => {
+          if (event.animationName === 'popIn') target.classList.remove('pop-in');
+        });
+        target.classList.add('pop-in');
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    $$(popSelectors.join(', ')).forEach((el) => popper.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
+     Motion effects: scroll progress line, hero depth & gold dust, card tilt
+     ------------------------------------------------------------------------ */
+  if (!reduceMotion) {
+    const hero = $('.hero');
+    const heroBg = $('.hero__bg');
+
+    const progress = document.createElement('div');
+    progress.className = 'scroll-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(progress);
+
+    let motionFrame = null;
+    const onMotionScroll = () => {
+      motionFrame = null;
+      const y = window.scrollY;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+      if (y < hero.offsetHeight) heroBg.style.translate = `0 ${(y * 0.25).toFixed(1)}px`;
+    };
+    window.addEventListener('scroll', () => {
+      if (!motionFrame) motionFrame = window.requestAnimationFrame(onMotionScroll);
+    }, { passive: true });
+    onMotionScroll();
+
+    // Gold dust drifting up behind the hero text
+    const dust = document.createElement('div');
+    dust.className = 'hero__dust';
+    dust.setAttribute('aria-hidden', 'true');
+    const random = (min, max) => min + Math.random() * (max - min);
+    for (let i = 0; i < (window.innerWidth < 768 ? 10 : 20); i += 1) {
+      const speck = document.createElement('i');
+      const size = random(2, 5).toFixed(1);
+      const time = random(9, 18);
+      speck.style.cssText = `left:${random(2, 98).toFixed(1)}%;top:${random(35, 100).toFixed(1)}%;`
+        + `width:${size}px;height:${size}px;--drift:${random(-40, 40).toFixed(0)}px;`
+        + `animation-duration:${time.toFixed(1)}s;animation-delay:-${random(0, time).toFixed(1)}s`;
+      dust.appendChild(speck);
+    }
+    hero.appendChild(dust);
+
+    // Mouse only: hero layers shift with the pointer, cards tilt towards it
+    if (canHover) {
+      hero.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const box = hero.getBoundingClientRect();
+        hero.style.setProperty('--mx', (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+        hero.style.setProperty('--my', (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+      });
+      hero.addEventListener('pointerleave', () => {
+        hero.style.setProperty('--mx', '0');
+        hero.style.setProperty('--my', '0');
+      });
+
+      $$('.project-card, .exp-card').forEach((card) => {
+        card.addEventListener('pointermove', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          const box = card.getBoundingClientRect();
+          const x = (event.clientX - box.left) / box.width - 0.5;
+          const y = (event.clientY - box.top) / box.height - 0.5;
+          card.style.setProperty('--tilt-x', `${(-y * 6).toFixed(2)}deg`);
+          card.style.setProperty('--tilt-y', `${(x * 7).toFixed(2)}deg`);
+          card.classList.add('is-tilting');
+        });
+        card.addEventListener('pointerleave', () => card.classList.remove('is-tilting'));
+      });
+
+      // Soft gold light that follows the pointer across a card
+      $$('.exp-card, .why-item, .social-card').forEach((card) => {
+        card.classList.add('has-spotlight');
+        card.addEventListener('pointermove', (event) => {
+          const box = card.getBoundingClientRect();
+          card.style.setProperty('--px', `${(event.clientX - box.left).toFixed(0)}px`);
+          card.style.setProperty('--py', `${(event.clientY - box.top).toFixed(0)}px`);
+        });
+      });
+
+      // Main buttons lean slightly towards the pointer
+      $$('.btn--gold, .hero .btn--ghost, .wa-float').forEach((button) => {
+        button.addEventListener('pointermove', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          const box = button.getBoundingClientRect();
+          const x = (event.clientX - box.left - box.width / 2) * 0.16;
+          const y = (event.clientY - box.top - box.height / 2) * 0.25;
+          button.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+        });
+        button.addEventListener('pointerleave', () => { button.style.translate = ''; });
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      // Section headings: words rise one after another, then the gold word is underlined
+      const titleObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(({ isIntersecting, target }) => {
+          if (!isIntersecting) return;
+          observer.unobserve(target);
+          target.classList.add('is-in');
+        });
+      }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+
+      $$('.section-title').forEach((title) => {
+        let index = 0;
+        const splitWords = (node) => {
+          [...node.childNodes].forEach((child) => {
+            if (child.nodeType === Node.ELEMENT_NODE) { splitWords(child); return; }
+            if (child.nodeType !== Node.TEXT_NODE) return;
+            const parts = child.textContent.split(/(\s+)/).filter(Boolean).map((part) => {
+              if (!part.trim()) return document.createTextNode(' ');
+              const word = document.createElement('span');
+              word.className = 'word';
+              word.textContent = part;
+              word.style.setProperty('--i', index);
+              index += 1;
+              return word;
+            });
+            const before = child.previousElementSibling;
+            child.replaceWith(...parts);
+            // Keep punctuation on the same line as the highlighted word before it
+            if (before && /^[,.!?]/.test(parts[0].textContent)) {
+              const pair = document.createElement('span');
+              pair.style.whiteSpace = 'nowrap';
+              before.replaceWith(pair);
+              pair.append(before, parts[0]);
+            }
+          });
+        };
+        splitWords(title);
+        title.style.setProperty('--words', index);
+        finishReveal(title); // the words animate instead of the whole heading
+        title.classList.add('split-title');
+        titleObserver.observe(title);
+      });
+
+      // Pause looping animations in sections that are off screen (saves battery)
+      const pauser = new IntersectionObserver((entries) => {
+        entries.forEach(({ isIntersecting, target }) => target.classList.toggle('is-offscreen', !isIntersecting));
+      }, { rootMargin: '100px 0px' });
+      $$('.hero, .areas, .testimonials, .social, .footer').forEach((section) => pauser.observe(section));
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Reusable filter buttons
      ------------------------------------------------------------------------ */
   const replayEntrance = (el) => {
