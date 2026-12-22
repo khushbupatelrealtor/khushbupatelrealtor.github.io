@@ -3291,25 +3291,6 @@ img[src*="/khushbu-patel-"] {
   .faq__intro { position: static; }
 }
 
-/* 31. CLOSING MESSAGE (top of the footer) ================================= */
-.footer:has(.closing) { padding-top: 0; }
-.closing { margin-bottom: clamp(3rem, 6vw, 4.5rem); border-bottom: 1px solid var(--line-dark); background: linear-gradient(180deg, var(--navy-800), var(--navy-950)); }
-.closing__grid { display: grid; grid-template-columns: minmax(220px, 0.55fr) minmax(0, 1.45fr); align-items: end; gap: clamp(2rem, 6vw, 5.5rem); padding-top: clamp(3.5rem, 7vw, 6rem); }
-/* the photo stands on the line, like the arch in the hero */
-.closing__photo { overflow: hidden; height: clamp(320px, 34vw, 460px); border-radius: 999px 999px 0 0; }
-.closing__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
-.closing__body { align-self: center; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
-.closing .closing__title { max-width: 12ch; font-size: clamp(2.75rem, 6.6vw, 5.75rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--white); }
-.closing .closing__title em { color: var(--gold-400); }
-.closing__body p { max-width: 42ch; margin: 1.75rem 0; font-size: 1.125rem; color: var(--on-dark); }
-.closing__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
-@media (max-width: 767px) {
-  .closing__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .closing__body { order: -1; padding-bottom: 2.25rem; }
-  .closing__photo { justify-self: center; width: min(72%, 280px); height: 320px; }
-  .closing__actions .btn { flex: 1 1 100%; }
-}
-
 /* 32. HERO PHOTO: SG Highway, Ahmedabad =================================== */
 .hero__bg { opacity: 1; } /* already cropped and darkened in the file */
 .hero__overlay {
