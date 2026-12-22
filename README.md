@@ -13,6 +13,7 @@ Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It'
 | Section | What it shows |
 | --- | --- |
 | **Hero** | Name, role, call-to-action buttons, quick stats and portrait |
+| **Proof band** | Award, lines from real Google reviews and the video review, right under the hero |
 | **Areas I Serve** | Scrolling list of 21 Ahmedabad areas (pauses on hover) |
 | **About** | Introduction, highlights and the *My Professional Journey* timeline |
 | **My Expertise** | Residential, commercial, investment, land & plots, luxury and NRI services |
@@ -22,6 +23,7 @@ Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It'
 | **Client Testimonials** | 10 slides: real client reviews (Google, WhatsApp, event board), one video review and an appreciation from her boss |
 | **Achievements** | Animated counters and the *Rising Star in Sales* award |
 | **Social Presence** | Top Instagram reels (sorted by views) and a WhatsApp card |
+| **Questions** | Answers to seven common client questions. Keep them true to how Khushbu works |
 | **Contact** | Phone, WhatsApp, email, office address and the enquiry form |
 
 ### Features

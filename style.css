@@ -3145,3 +3145,167 @@ img[src*="/khushbu-patel-"] {
 @media (prefers-reduced-motion: reduce) {
   .award-fx { display: none; }
 }
+
+/* 28. PROOF BAND ==========================================================
+   Award, real review lines and the video review, directly under the hero. */
+.proof { padding-block: clamp(1.75rem, 3.5vw, 2.75rem); background: var(--ivory); }
+.proof__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 3vw, 3rem); }
+.proof strong { display: block; font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; line-height: 1.15; color: var(--ink); }
+.proof small { display: block; margin-top: 0.25rem; font-size: 0.88rem; color: var(--body); }
+
+.proof__award, .proof__video { display: flex; align-items: center; gap: 1rem; text-align: left; }
+.proof__award:hover strong, .proof__video:hover strong { color: var(--gold-700); }
+.proof__laurel { flex-shrink: 0; width: 92px; height: 92px; fill: var(--gold-600); }
+.proof__laurel use { color: var(--gold-500); }
+
+.proof__words { text-align: center; }
+.proof__words .stars { color: var(--gold-500); }
+.proof__quotes { display: grid; margin: 0.35rem 0 0.6rem; }
+.proof__quote { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; animation: proofQuote 15s infinite; }
+.proof__quote:nth-child(2) { animation-delay: 5s; }
+.proof__quote:nth-child(3) { animation-delay: 10s; }
+.proof__quote p { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: clamp(1.45rem, 2.3vw, 1.95rem); font-style: italic; font-weight: 500; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+.proof__quote footer { font-size: 0.88rem; color: var(--body); }
+.proof__words:hover .proof__quote { animation-play-state: paused; }
+.proof__more { display: inline-block; padding: 0.35rem 0; font-size: 0.92rem; font-weight: 700; color: var(--gold-700); text-decoration: underline; text-underline-offset: 4px; }
+@keyframes proofQuote {
+  0% { opacity: 0; visibility: visible; translate: 0 10px; }
+  4%, 30% { opacity: 1; visibility: visible; translate: 0 0; }
+  33.3% { opacity: 0; visibility: visible; translate: 0 -10px; }
+  33.4%, 100% { opacity: 0; visibility: hidden; translate: 0 10px; }
+}
+
+.proof__video { justify-self: end; }
+.proof__thumb { position: relative; flex-shrink: 0; width: 92px; height: 92px; overflow: hidden; border-radius: 50%; border: 3px solid var(--gold-400); }
+.proof__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 20% 28%; }
+.proof__play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 26, 49, 0.35); color: var(--white); transition: background-color 0.3s; }
+.proof__play .icon { width: 28px; height: 28px; }
+.proof__video:hover .proof__play { background: rgba(10, 26, 49, 0.1); }
+
+@media (max-width: 1024px) {
+  .proof__grid { grid-template-columns: 1fr 1fr; }
+  .proof__words { grid-column: 1 / -1; order: -1; }
+  .proof__video { justify-self: start; }
+}
+@media (max-width: 600px) {
+  .proof__grid { gap: 1.5rem 1rem; }
+  .proof__award, .proof__video { flex-direction: column; justify-self: center; gap: 0.6rem; text-align: center; }
+  .proof strong { font-size: 1.2rem; }
+  .proof small { font-size: 0.82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proof__quote { animation: none; }
+  .proof__quote:first-child { opacity: 1; visibility: visible; }
+}
+
+/* 29. PHONE ACTION BAR ==================================================== */
+.action-bar { display: none; }
+@media (max-width: 767px) {
+  .action-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 85;
+    display: grid;
+    grid-template-columns: 0.8fr 1.1fr 1.1fr;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    background: var(--navy-900);
+    border-top: 1px solid rgba(201, 161, 74, 0.35);
+    box-shadow: 0 -12px 30px -14px rgba(5, 14, 28, 0.6);
+    visibility: hidden;
+    transform: translateY(105%);
+    transition: transform 0.4s var(--ease-out), visibility 0s 0.4s;
+  }
+  .has-action-bar .action-bar { visibility: visible; transform: none; transition: transform 0.4s var(--ease-out); }
+  .action-bar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 48px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-pill);
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--white);
+  }
+  .action-bar .action-bar__wa { border-color: #25D366; background: #25D366; color: #052E16; }
+  .action-bar .action-bar__visit { border-color: transparent; background: var(--gold-grad); color: var(--navy-900); }
+
+  /* the bar replaces the floating WhatsApp button and lifts what sits at the bottom */
+  .wa-float { transition: opacity 0.3s, visibility 0s, transform 0.3s var(--ease); }
+  .has-action-bar .wa-float { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+  .has-action-bar .to-top { bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)); right: 1rem; }
+  .has-action-bar .toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 359px) {
+  .action-bar a { gap: 0.3rem; font-size: 0.8rem; }
+}
+
+/* 30. QUESTIONS CLIENTS ASK =============================================== */
+.faq { background: var(--ivory); interpolate-size: allow-keywords; }
+.faq__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: start; gap: clamp(2.5rem, 6vw, 5.5rem); }
+.faq__intro { position: sticky; top: calc(72px + 2.5rem); }
+.faq__intro p { max-width: 34ch; margin: 1.25rem 0 1.75rem; font-size: 1.075rem; }
+.faq__list { border-top: 1px solid rgba(14, 27, 46, 0.18); }
+.faq__item { border-bottom: 1px solid rgba(14, 27, 46, 0.18); }
+.faq__item summary {
+  position: relative;
+  padding: 1.35rem 3.25rem 1.35rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.25s;
+}
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:hover, .faq__item[open] summary { color: var(--gold-700); }
+/* plus sign that turns into a minus */
+.faq__item summary::before, .faq__item summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  width: 20px;
+  height: 2px;
+  background: var(--gold-600);
+  transition: rotate 0.35s var(--ease);
+}
+.faq__item summary::after { rotate: 90deg; }
+.faq__item[open] summary::after { rotate: 0deg; }
+.faq__item p { max-width: 60ch; margin: 0; padding: 0 3.25rem 1.5rem 0; font-size: 1.05rem; }
+.faq__item a { color: var(--gold-700); text-decoration: underline; text-underline-offset: 3px; }
+.faq__item::details-content {
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: height 0.4s var(--ease), opacity 0.3s, content-visibility 0.4s allow-discrete;
+}
+.faq__item[open]::details-content { height: auto; opacity: 1; }
+@media (max-width: 1024px) {
+  .faq__grid { grid-template-columns: 1fr; }
+  .faq__intro { position: static; }
+}
+
+/* 31. CLOSING MESSAGE (top of the footer) ================================= */
+.footer:has(.closing) { padding-top: 0; }
+.closing { margin-bottom: clamp(3rem, 6vw, 4.5rem); border-bottom: 1px solid var(--line-dark); background: linear-gradient(180deg, var(--navy-800), var(--navy-950)); }
+.closing__grid { display: grid; grid-template-columns: minmax(220px, 0.55fr) minmax(0, 1.45fr); align-items: end; gap: clamp(2rem, 6vw, 5.5rem); padding-top: clamp(3.5rem, 7vw, 6rem); }
+/* the photo stands on the line, like the arch in the hero */
+.closing__photo { overflow: hidden; height: clamp(320px, 34vw, 460px); border-radius: 999px 999px 0 0; }
+.closing__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.closing__body { align-self: center; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.closing .closing__title { max-width: 12ch; font-size: clamp(2.75rem, 6.6vw, 5.75rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--white); }
+.closing .closing__title em { color: var(--gold-400); }
+.closing__body p { max-width: 42ch; margin: 1.75rem 0; font-size: 1.125rem; color: var(--on-dark); }
+.closing__actions { display: flex; flex-wrap: wrap; gap: 0.85rem; }
+@media (max-width: 767px) {
+  .closing__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .closing__body { order: -1; padding-bottom: 2.25rem; }
+  .closing__photo { justify-self: center; width: min(72%, 280px); height: 320px; }
+  .closing__actions .btn { flex: 1 1 100%; }
+}

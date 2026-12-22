@@ -69,6 +69,18 @@ const CONFIG = {
   });
 
   /* ------------------------------------------------------------------------
+     Phone action bar: appears once the hero buttons are gone, steps aside for the contact section
+     ------------------------------------------------------------------------ */
+  if ('IntersectionObserver' in window) {
+    const inView = new Set([$('.hero__cta')]);
+    const barWatcher = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => (isIntersecting ? inView.add(target) : inView.delete(target)));
+      document.body.classList.toggle('has-action-bar', inView.size === 0);
+    }, { rootMargin: '0px 0px -15% 0px' });
+    [$('.hero__cta'), $('#contact')].forEach((el) => barWatcher.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
      Mobile menu
      ------------------------------------------------------------------------ */
   const menuToggle = $('.menu-toggle');
@@ -148,7 +160,9 @@ const CONFIG = {
     ['.award-feature__body', 'right', 0, 1],
     ['.contact__info > *', 'left', 0.08, 8],
     ['.footer__brand, .footer__col', 'up', 0.1, 4],
-    ['.footer > .container:not(:first-child)', 'fade', 0, 1],
+    ['.footer__disclaimer, .footer__bottom', 'fade', 0, 1],
+    ['.closing__photo', 'up', 0, 1],
+    ['.closing__body > :not(h2)', 'up', 0.1, 3],
     ['.areas__viewport', 'fade', 0, 1],
   ];
   // Parents that already animate as one block: tag their children instead of the parent
@@ -495,7 +509,7 @@ const CONFIG = {
       const pauser = new IntersectionObserver((entries) => {
         entries.forEach(({ isIntersecting, target }) => target.classList.toggle('is-offscreen', !isIntersecting));
       }, { rootMargin: '100px 0px' });
-      $$('.hero, .areas, .testimonials, .stats, .social, .footer').forEach((section) => pauser.observe(section));
+      $$('.hero, .proof, .areas, .testimonials, .stats, .social, .footer').forEach((section) => pauser.observe(section));
     }
   }
 
