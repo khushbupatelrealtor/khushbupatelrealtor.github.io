@@ -262,30 +262,142 @@ const CONFIG = {
   if (!reduceMotion) {
     const hero = $('.hero');
     const heroBg = $('.hero__bg');
+    const random = (min, max) => min + Math.random() * (max - min);
 
     const progress = document.createElement('div');
     progress.className = 'scroll-progress';
     progress.setAttribute('aria-hidden', 'true');
     document.body.appendChild(progress);
 
+    let cityLights = null; // canvas over the hero photo, created below
     let motionFrame = null;
     const onMotionScroll = () => {
       motionFrame = null;
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-      if (y < hero.offsetHeight) heroBg.style.translate = `0 ${(y * 0.25).toFixed(1)}px`;
+      if (y < hero.offsetHeight) {
+        const shift = `0 ${(y * 0.25).toFixed(1)}px`;
+        heroBg.style.translate = shift;
+        if (cityLights) cityLights.style.translate = shift;
+      }
     };
     window.addEventListener('scroll', () => {
       if (!motionFrame) motionFrame = window.requestAnimationFrame(onMotionScroll);
     }, { passive: true });
     onMotionScroll();
 
+    // Building windows light up floor by floor, bottom to top.
+    // The positions belong to this exact skyline photo, so a new hero photo switches the effect off
+    // until its own buildings are listed: [left, right, top floor, bottom floor, windows per floor],
+    // measured on the photo at 1536 x 960.
+    const CITY_PHOTO = 'photo-1470723710355-95304d8aece4';
+    const BUILDINGS = [
+      [148, 194, 330, 416, 6], [280, 355, 398, 474, 7], [487, 562, 174, 484, 8],
+      [607, 657, 216, 468, 6], [677, 733, 342, 404, 6], [677, 733, 414, 558, 6],
+      [809, 843, 372, 478, 4], [848, 905, 346, 476, 6], [945, 1000, 346, 520, 6],
+      [1005, 1058, 360, 530, 6], [1103, 1200, 354, 546, 9], [1215, 1318, 166, 448, 9],
+    ];
+
+    const setupCityLights = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      canvas.className = 'hero__lights';
+      canvas.setAttribute('aria-hidden', 'true');
+      $('.hero__overlay').after(canvas);
+      cityLights = canvas;
+      onMotionScroll();
+
+      const FLOOR = 8; // photo pixels between floors
+      const RISE = 9000; // ms for a building to fill up
+      const HOLD = 5000; // ms fully lit before starting again
+      const FADE = 1600; // ms, matches the CSS transition
+      const FADE_STEPS = 3; // each window brightens over this many draws
+      const COLOURS = ['255, 214, 130', '255, 228, 168', '255, 200, 104', '226, 238, 255'];
+      let towers = [];
+      let elapsed = 0;
+      let last = 0;
+      let frame = null;
+
+      const reset = () => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const width = hero.clientWidth;
+        const height = hero.clientHeight;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        // Same maths as object-fit: cover, so windows sit on the photographed buildings
+        const scale = Math.max(width / 1536, height / 960);
+        const offsetX = (width - 1536 * scale) / 2;
+        const offsetY = (height - 960 * scale) / 2;
+        ctx.setTransform(scale * ratio, 0, 0, scale * ratio, offsetX * ratio, offsetY * ratio);
+        towers = BUILDINGS
+          .filter(([left, right]) => right * scale + offsetX > 0 && left * scale + offsetX < width)
+          .map(([left, right, top, bottom, columns]) => {
+            const windows = [];
+            const gap = (right - left) / columns;
+            for (let y = bottom; y >= top; y -= FLOOR) {
+              for (let column = 0; column < columns; column += 1) {
+                if (Math.random() < 0.45) {
+                  windows.push([left + gap * (column + 0.5), y, COLOURS[Math.floor(Math.random() * COLOURS.length)]]);
+                }
+              }
+            }
+            return { windows, delay: random(0, 1800), drawn: 0 };
+          });
+        elapsed = 0;
+        canvas.classList.remove('is-dimmed');
+      };
+
+      const drawWindow = ([x, y, colour]) => {
+        ctx.fillStyle = `rgba(${colour}, 0.05)`;
+        ctx.fillRect(x - 3, y - 3.4, 6, 6.8);
+        ctx.fillStyle = `rgba(${colour}, 0.3)`;
+        ctx.fillRect(x - 1.3, y - 1.7, 2.6, 3.4);
+      };
+
+      const loop = (now) => {
+        frame = window.requestAnimationFrame(loop);
+        const step = now - last;
+        if (step < 45) return; // about 20 draws a second is plenty
+        last = now;
+        elapsed += Math.min(step, 100);
+        towers.forEach((tower) => {
+          const progress = Math.min(Math.max((elapsed - tower.delay) / RISE, 0), 1);
+          const target = Math.floor(progress * tower.windows.length) * FADE_STEPS;
+          const goal = Math.min(target, tower.drawn + 60);
+          // Each window is drawn FADE_STEPS times, a few windows behind the newest one
+          for (; tower.drawn < goal; tower.drawn += 1) {
+            const pass = tower.drawn % FADE_STEPS;
+            const index = Math.floor(tower.drawn / FADE_STEPS) - pass * 2;
+            if (index >= 0) drawWindow(tower.windows[index]);
+          }
+        });
+        const end = RISE + 1800 + HOLD;
+        if (elapsed > end) canvas.classList.add('is-dimmed');
+        if (elapsed > end + FADE) reset();
+      };
+
+      const play = () => { if (!frame) { last = performance.now(); frame = window.requestAnimationFrame(loop); } };
+      const pause = () => { window.cancelAnimationFrame(frame); frame = null; };
+      reset();
+      new IntersectionObserver(([entry]) => (entry.isIntersecting ? play() : pause())).observe(hero);
+      let size = `${hero.clientWidth}x${hero.clientHeight}`;
+      new ResizeObserver(() => {
+        const next = `${hero.clientWidth}x${hero.clientHeight}`;
+        if (next !== size) { size = next; reset(); }
+      }).observe(hero);
+    };
+
+    if (heroBg.src.includes(CITY_PHOTO) && 'IntersectionObserver' in window && 'ResizeObserver' in window) {
+      if (heroBg.complete && heroBg.naturalWidth) setupCityLights();
+      else heroBg.addEventListener('load', setupCityLights, { once: true });
+    }
+
     // Gold dust drifting up behind the hero text
     const dust = document.createElement('div');
     dust.className = 'hero__dust';
     dust.setAttribute('aria-hidden', 'true');
-    const random = (min, max) => min + Math.random() * (max - min);
     for (let i = 0; i < (window.innerWidth < 768 ? 10 : 20); i += 1) {
       const speck = document.createElement('i');
       const size = random(2, 5).toFixed(1);
