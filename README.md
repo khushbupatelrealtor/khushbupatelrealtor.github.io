@@ -4,7 +4,7 @@ A single-page personal portfolio website for **Khushbu Patel**, Real Estate Chan
 
 Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It's ready to host on **GitHub Pages**.
 
-> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). The hero shows SG Highway, Ahmedabad. One photo (How I Help) is still an Unsplash stock photo.
+> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). The hero shows SG Highway, Ahmedabad. *How I Help* shows Atal Bridge.
 
 ---
 
@@ -98,14 +98,15 @@ Update `<lastmod>` in `sitemap.xml` when you make big content changes.
 
 The share image only shows in WhatsApp, Facebook and LinkedIn previews once this full address is correct.
 
-### 2. Remaining stock photos (optional)
+### 2. Ahmedabad photos
 
 The hero background (`assets/images/hero-sg-highway.jpg` and the smaller `-small` copy for phones) is *SG Highway Skyline* by Kushagra140 from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg), CC BY-SA 4.0, cropped and darkened. **Keep the credit line in the footer** while this photo is used. The building lights in `script.js` (`FACADES`) are measured on this photo and switch off if the file name changes.
 
-One photo still loads from Unsplash:
+*How I Help* uses `assets/images/atal-bridge.jpg`, by Pravega from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sabarmati_riverfront_and_Atal_Pedestrian_Bridge_08.jpg) (CC0, no credit needed).
 
-| Photo | Where in `index.html` | Suggested replacement |
-| --- | --- | --- |
+To use your own photo, save it in `assets/images/` and change the `src`. Compress photos with [squoosh.app](https://squoosh.app) (aim for under 300 KB).
+
+--- | --- | --- |
 | How I Help | `process__img` | Site visit, client meeting or property photo (about 900 × 560) |
 
 Save the new photo in `assets/images/` and change the `src` to e.g. `assets/images/hero-bg.jpg`. Compress photos with [squoosh.app](https://squoosh.app) (aim for under 300 KB).
@@ -222,5 +223,5 @@ Then enable Pages as in step 3 above.
 - Vanilla HTML5, CSS3 (custom properties, grid, `clamp()`) and ES2020 JavaScript, no dependencies
 - Fonts: Google Fonts (Cormorant Garamond, Manrope)
 - Icons: inline SVG sprite adapted from [Lucide](https://lucide.dev) (ISC License). The WhatsApp glyph is from [Simple Icons](https://simpleicons.org) (CC0).
-- Remaining stock photos: [Unsplash](https://unsplash.com) (Unsplash License), loaded from Unsplash's CDN
+- City photos: Wikimedia Commons (see *Ahmedabad photos* above)
 - The video popup uses the native `<dialog>` element (Safari 15.4+)
