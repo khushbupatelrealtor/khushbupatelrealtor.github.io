@@ -4,7 +4,7 @@ A single-page personal portfolio website for **Khushbu Patel**, Real Estate Chan
 
 Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It's ready to host on **GitHub Pages**.
 
-> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). Two background photos are still Unsplash stock photos.
+> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). The hero shows SG Highway, Ahmedabad. One photo (How I Help) is still an Unsplash stock photo.
 
 ---
 
@@ -100,11 +100,12 @@ The share image only shows in WhatsApp, Facebook and LinkedIn previews once this
 
 ### 2. Remaining stock photos (optional)
 
-Two photos still load from Unsplash:
+The hero background (`assets/images/hero-sg-highway.jpg` and the smaller `-small` copy for phones) is *SG Highway Skyline* by Kushagra140 from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg), CC BY-SA 4.0, cropped and darkened. **Keep the credit line in the footer** while this photo is used. The building lights in `script.js` (`FACADES`) are measured on this photo and switch off if the file name changes.
+
+One photo still loads from Unsplash:
 
 | Photo | Where in `index.html` | Suggested replacement |
 | --- | --- | --- |
-| Hero background | `hero__bg` | Wide photo (about 1920 × 1080) of Ahmedabad, the office or a project |
 | How I Help | `process__img` | Site visit, client meeting or property photo (about 900 × 560) |
 
 Save the new photo in `assets/images/` and change the `src` to e.g. `assets/images/hero-bg.jpg`. Compress photos with [squoosh.app](https://squoosh.app) (aim for under 300 KB).
