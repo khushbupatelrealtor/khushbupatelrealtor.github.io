@@ -3311,8 +3311,6 @@ img[src*="/khushbu-patel-"] {
 }
 
 /* 32. HERO PHOTO: SG Highway, Ahmedabad =================================== */
-.footer__credit { flex-basis: 100%; }
-.footer__credit a { text-decoration: underline; text-underline-offset: 2px; }
 .hero__bg { opacity: 1; } /* already cropped and darkened in the file */
 .hero__overlay {
   background:

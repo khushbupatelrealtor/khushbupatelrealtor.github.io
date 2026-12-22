@@ -100,7 +100,7 @@ The share image only shows in WhatsApp, Facebook and LinkedIn previews once this
 
 ### 2. Ahmedabad photos
 
-The hero background (`assets/images/hero-sg-highway.jpg` and the smaller `-small` copy for phones) is *SG Highway Skyline* by Kushagra140 from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg), CC BY-SA 4.0, cropped and darkened. **Keep the credit line in the footer** while this photo is used. The building lights in `script.js` (`FACADES`) are measured on this photo and switch off if the file name changes.
+The hero background (`assets/images/hero-sg-highway.jpg` and the smaller `-small` copy for phones) is *SG Highway Skyline* by Kushagra140 from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg), CC BY-SA 4.0, cropped and darkened. The licence asks for this credit, and the site footer no longer shows it, so **replace this photo with your own soon**. The building lights in `script.js` (`FACADES`) are measured on this photo and switch off if the file name changes.
 
 *How I Help* uses `assets/images/atal-bridge.jpg`, by Pravega from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sabarmati_riverfront_and_Atal_Pedestrian_Bridge_08.jpg) (CC0, no credit needed).
 
