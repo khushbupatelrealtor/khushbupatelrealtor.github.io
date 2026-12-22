@@ -3145,3 +3145,55 @@ img[src*="/khushbu-patel-"] {
 @media (prefers-reduced-motion: reduce) {
   .award-fx { display: none; }
 }
+
+/* 28. PROOF BAND ==========================================================
+   Award, real review lines and the video review, directly under the hero. */
+.proof { padding-block: clamp(1.75rem, 3.5vw, 2.75rem); background: var(--ivory); }
+.proof__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 3vw, 3rem); }
+.proof strong { display: block; font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; line-height: 1.15; color: var(--ink); }
+.proof small { display: block; margin-top: 0.25rem; font-size: 0.88rem; color: var(--body); }
+
+.proof__award, .proof__video { display: flex; align-items: center; gap: 1rem; text-align: left; }
+.proof__award:hover strong, .proof__video:hover strong { color: var(--gold-700); }
+.proof__laurel { flex-shrink: 0; width: 92px; height: 92px; fill: var(--gold-600); }
+.proof__laurel use { color: var(--gold-500); }
+
+.proof__words { text-align: center; }
+.proof__words .stars { color: var(--gold-500); }
+.proof__quotes { display: grid; margin: 0.35rem 0 0.6rem; }
+.proof__quote { grid-area: 1 / 1; align-self: center; opacity: 0; visibility: hidden; animation: proofQuote 15s infinite; }
+.proof__quote:nth-child(2) { animation-delay: 5s; }
+.proof__quote:nth-child(3) { animation-delay: 10s; }
+.proof__quote p { margin: 0 0 0.4rem; font-family: var(--font-display); font-size: clamp(1.45rem, 2.3vw, 1.95rem); font-style: italic; font-weight: 500; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+.proof__quote footer { font-size: 0.88rem; color: var(--body); }
+.proof__words:hover .proof__quote { animation-play-state: paused; }
+.proof__more { display: inline-block; padding: 0.35rem 0; font-size: 0.92rem; font-weight: 700; color: var(--gold-700); text-decoration: underline; text-underline-offset: 4px; }
+@keyframes proofQuote {
+  0% { opacity: 0; visibility: visible; translate: 0 10px; }
+  4%, 30% { opacity: 1; visibility: visible; translate: 0 0; }
+  33.3% { opacity: 0; visibility: visible; translate: 0 -10px; }
+  33.4%, 100% { opacity: 0; visibility: hidden; translate: 0 10px; }
+}
+
+.proof__video { justify-self: end; }
+.proof__thumb { position: relative; flex-shrink: 0; width: 92px; height: 92px; overflow: hidden; border-radius: 50%; border: 3px solid var(--gold-400); }
+.proof__thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 20% 28%; }
+.proof__play { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 26, 49, 0.35); color: var(--white); transition: background-color 0.3s; }
+.proof__play .icon { width: 28px; height: 28px; }
+.proof__video:hover .proof__play { background: rgba(10, 26, 49, 0.1); }
+
+@media (max-width: 1024px) {
+  .proof__grid { grid-template-columns: 1fr 1fr; }
+  .proof__words { grid-column: 1 / -1; order: -1; }
+  .proof__video { justify-self: start; }
+}
+@media (max-width: 600px) {
+  .proof__grid { gap: 1.5rem 1rem; }
+  .proof__award, .proof__video { flex-direction: column; justify-self: center; gap: 0.6rem; text-align: center; }
+  .proof strong { font-size: 1.2rem; }
+  .proof small { font-size: 0.82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proof__quote { animation: none; }
+  .proof__quote:first-child { opacity: 1; visibility: visible; }
+}

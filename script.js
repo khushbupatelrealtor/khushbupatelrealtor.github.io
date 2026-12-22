@@ -495,7 +495,7 @@ const CONFIG = {
       const pauser = new IntersectionObserver((entries) => {
         entries.forEach(({ isIntersecting, target }) => target.classList.toggle('is-offscreen', !isIntersecting));
       }, { rootMargin: '100px 0px' });
-      $$('.hero, .areas, .testimonials, .stats, .social, .footer').forEach((section) => pauser.observe(section));
+      $$('.hero, .proof, .areas, .testimonials, .stats, .social, .footer').forEach((section) => pauser.observe(section));
     }
   }
 
