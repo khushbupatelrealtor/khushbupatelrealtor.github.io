@@ -23,7 +23,9 @@ Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It'
 | **Client Testimonials** | 10 slides: real client reviews (Google, WhatsApp, event board), one video review and an appreciation from her boss |
 | **Achievements** | Animated counters and the *Rising Star in Sales* award |
 | **Social Presence** | Top Instagram reels (sorted by views) and a WhatsApp card |
-| **Questions** | Answers to seven common client questions. Keep them true to how Khushbu works |
+| **Developers** | Moving strip of developer names and logos (`assets/images/developers/`). List only developers Khushbu really represents, in both copies of the list |
+| **NRI** | Buying from abroad: five steps and three questions based on the [RBI rules](https://rbi.org.in/Scripts/FAQView.aspx?Id=117) |
+| **Questions** | Answers to six common client questions. Keep them true to how Khushbu works |
 | **Contact** | Phone, WhatsApp, email, office address and the enquiry form |
 
 ### Features
