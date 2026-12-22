@@ -3309,3 +3309,19 @@ img[src*="/khushbu-patel-"] {
   .closing__photo { justify-self: center; width: min(72%, 280px); height: 320px; }
   .closing__actions .btn { flex: 1 1 100%; }
 }
+
+/* 32. HERO PHOTO: SG Highway, Ahmedabad =================================== */
+.footer__credit { flex-basis: 100%; }
+.footer__credit a { text-decoration: underline; text-underline-offset: 2px; }
+.hero__bg { opacity: 1; } /* already cropped and darkened in the file */
+.hero__overlay {
+  background:
+    radial-gradient(ellipse 55% 65% at 78% 48%, rgba(201, 161, 74, 0.16), transparent 62%),
+    linear-gradient(100deg, rgba(10, 26, 49, 0.84) 0%, rgba(10, 26, 49, 0.68) 45%, rgba(10, 26, 49, 0.5) 100%),
+    linear-gradient(0deg, rgba(5, 14, 28, 0.95) 0%, transparent 35%);
+}
+@media (max-width: 1024px) {
+  /* the lit tower sits right behind these on phones and tablets */
+  .hero__cta .btn--link { padding: 0.7rem 1.25rem; border-radius: var(--radius-pill); background: rgba(10, 26, 49, 0.82); }
+  .hero__stats { max-width: none; padding: 1.25rem 1.1rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius); background: rgba(10, 26, 49, 0.78); }
+}

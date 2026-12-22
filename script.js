@@ -305,15 +305,24 @@ const CONFIG = {
     onMotionScroll();
 
     // Building windows light up floor by floor, bottom to top.
-    // The positions belong to this exact skyline photo, so a new hero photo switches the effect off
-    // until its own buildings are listed: [left, right, top floor, bottom floor, windows per floor],
-    // measured on the photo at 1536 x 960.
-    const CITY_PHOTO = 'photo-1470723710355-95304d8aece4';
-    const BUILDINGS = [
-      [148, 194, 330, 416, 6], [280, 355, 398, 474, 7], [487, 562, 174, 484, 8],
-      [607, 657, 216, 468, 6], [677, 733, 342, 404, 6], [677, 733, 414, 558, 6],
-      [809, 843, 372, 478, 4], [848, 905, 346, 476, 6], [945, 1000, 346, 520, 6],
-      [1005, 1058, 360, 530, 6], [1103, 1200, 354, 546, 9], [1215, 1318, 166, 448, 9],
+    // Each row is one flat side of a building, measured on this exact photo (so the lights follow its tilt):
+    // [top left x, y, top right x, y, bottom left x, y, bottom right x, y, floors, windows per floor, glass height].
+    // With another hero photo the effect stays off until that photo is measured.
+    const CITY_PHOTO = 'hero-sg-highway';
+    const PHOTO_WIDTH = 2440;
+    const PHOTO_HEIGHT = 1844;
+    const FACADES = [
+      [1142, 766, 1359, 780, 1159, 976, 1389, 991, 5, 14, 0.7], // Privilon, top box
+      [1071, 812, 1138, 766, 1084, 1008, 1155, 976, 5, 6, 0.7], // Privilon, top box side
+      [1347, 1029, 1566, 1043, 1376, 1244, 1592, 1256, 5, 14, 0.7], // Privilon, middle box
+      [1208, 1420, 1446, 1428, 1225, 1564, 1463, 1569, 3, 14, 0.74], // Privilon, bottom box
+      [1136, 1441, 1204, 1424, 1152, 1583, 1219, 1567, 3, 6, 0.7], // Privilon, bottom box side
+      [462, 1021, 547, 942, 466, 1165, 551, 1090, 4, 7, 0.65], // Second tower, upper side
+      [616, 1084, 747, 1090, 630, 1330, 759, 1336, 6, 8, 0.75], // Second tower, lower front
+      [516, 1160, 615, 1084, 526, 1392, 629, 1330, 6, 7, 0.7], // Second tower, lower side
+      [772, 857, 853, 860, 786, 1281, 880, 1285, 11, 5, 0.8], // Second tower, glass core
+      [1708, 888, 1850, 895, 1742, 1175, 1875, 1182, 7, 6, 0.55], // Apartments, front
+      [1956, 902, 2015, 905, 1975, 1180, 2038, 1183, 7, 3, 0.5], // Apartments, right
     ];
 
     const setupCityLights = () => {
@@ -326,12 +335,13 @@ const CONFIG = {
       cityLights = canvas;
       onMotionScroll();
 
-      const FLOOR = 8; // photo pixels between floors
-      const RISE = 9000; // ms for a building to fill up
+      const GROUND = 1600; // photo y where the lights start climbing
+      const PACE = 10.5; // ms per photo pixel, so all buildings light up level with each other
+      const RISE = (GROUND - 760) * PACE;
       const HOLD = 5000; // ms fully lit before starting again
       const FADE = 1600; // ms, matches the CSS transition
-      const FADE_STEPS = 3; // each window brightens over this many draws
-      const COLOURS = ['255, 214, 130', '255, 228, 168', '255, 200, 104', '226, 238, 255'];
+      const FADE_STEPS = 3; // each window brightens over this many draws, ending equally bright
+      const COLOURS = ['255, 212, 128', '255, 224, 158'];
       let towers = [];
       let elapsed = 0;
       let last = 0;
@@ -344,33 +354,42 @@ const CONFIG = {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         // Same maths as object-fit: cover, so windows sit on the photographed buildings
-        const scale = Math.max(width / 1536, height / 960);
-        const offsetX = (width - 1536 * scale) / 2;
-        const offsetY = (height - 960 * scale) / 2;
+        const scale = Math.max(width / PHOTO_WIDTH, height / PHOTO_HEIGHT);
+        const offsetX = (width - PHOTO_WIDTH * scale) / 2;
+        const offsetY = (height - PHOTO_HEIGHT * scale) / 2;
         ctx.setTransform(scale * ratio, 0, 0, scale * ratio, offsetX * ratio, offsetY * ratio);
-        towers = BUILDINGS
-          .filter(([left, right]) => right * scale + offsetX > 0 && left * scale + offsetX < width)
-          .map(([left, right, top, bottom, columns]) => {
-            const windows = [];
-            const gap = (right - left) / columns;
-            for (let y = bottom; y >= top; y -= FLOOR) {
-              for (let column = 0; column < columns; column += 1) {
-                if (Math.random() < 0.45) {
-                  windows.push([left + gap * (column + 0.5), y, COLOURS[Math.floor(Math.random() * COLOURS.length)]]);
-                }
+        towers = FACADES.map(([ax, ay, bx, by, cx, cy, dx, dy, floors, columns, glass]) => {
+          // Point on the facade: u runs left to right, v top to bottom
+          const point = (u, v) => [
+            (ax * (1 - u) + bx * u) * (1 - v) + (cx * (1 - u) + dx * u) * v,
+            (ay * (1 - u) + by * u) * (1 - v) + (cy * (1 - u) + dy * u) * v,
+          ];
+          const windows = [];
+          for (let floor = floors - 1; floor >= 0; floor -= 1) {
+            for (let column = 0; column < columns; column += 1) {
+              if (Math.random() < 0.55) {
+                const [left, right] = [(column + 0.12) / columns, (column + 0.88) / columns];
+                const [top, bottom] = [floor / floors, (floor + glass) / floors];
+                windows.push({
+                  pane: [point(left, top), point(right, top), point(right, bottom), point(left, bottom)],
+                  colour: COLOURS[Math.floor(Math.random() * COLOURS.length)],
+                });
               }
             }
-            return { windows, delay: random(0, 1800), drawn: 0 };
-          });
+          }
+          const bottom = Math.max(cy, dy);
+          return { windows, delay: (GROUND - bottom) * PACE, time: (bottom - Math.min(ay, by)) * PACE, drawn: 0 };
+        });
         elapsed = 0;
         canvas.classList.remove('is-dimmed');
       };
 
-      const drawWindow = ([x, y, colour]) => {
-        ctx.fillStyle = `rgba(${colour}, 0.05)`;
-        ctx.fillRect(x - 3, y - 3.4, 6, 6.8);
-        ctx.fillStyle = `rgba(${colour}, 0.3)`;
-        ctx.fillRect(x - 1.3, y - 1.7, 2.6, 3.4);
+      const drawWindow = ({ pane, colour }) => {
+        ctx.fillStyle = `rgba(${colour}, 0.36)`;
+        ctx.beginPath();
+        pane.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.closePath();
+        ctx.fill();
       };
 
       const loop = (now) => {
@@ -380,17 +399,17 @@ const CONFIG = {
         last = now;
         elapsed += Math.min(step, 100);
         towers.forEach((tower) => {
-          const progress = Math.min(Math.max((elapsed - tower.delay) / RISE, 0), 1);
-          const target = Math.floor(progress * tower.windows.length) * FADE_STEPS;
-          const goal = Math.min(target, tower.drawn + 60);
-          // Each window is drawn FADE_STEPS times, a few windows behind the newest one
+          const progress = Math.min(Math.max((elapsed - tower.delay) / tower.time, 0), 1);
+          // Every window is drawn FADE_STEPS times in total, so all of them end up the same brightness
+          const goal = Math.floor(progress * (tower.windows.length + FADE_STEPS - 1));
           for (; tower.drawn < goal; tower.drawn += 1) {
-            const pass = tower.drawn % FADE_STEPS;
-            const index = Math.floor(tower.drawn / FADE_STEPS) - pass * 2;
-            if (index >= 0) drawWindow(tower.windows[index]);
+            for (let pass = 0; pass < FADE_STEPS; pass += 1) {
+              const pane = tower.windows[tower.drawn - pass];
+              if (pane) drawWindow(pane);
+            }
           }
         });
-        const end = RISE + 1800 + HOLD;
+        const end = RISE + HOLD;
         if (elapsed > end) canvas.classList.add('is-dimmed');
         if (elapsed > end + FADE) reset();
       };
