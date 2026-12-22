@@ -238,7 +238,7 @@ const CONFIG = {
   const popSelectors = [
     '.hl-icon', '.exp-card__icon', '.step__title .icon', '.why-item__icon', '.stat__icon',
     '.award__icon', '.contact-item__icon', '.social-card__icon', '.wa-badge', '.journey__year',
-    '.t-card__avatar', '.award-feature__badge', '.project-card__status', '.project-card__type',
+    '.t-card__avatar', '.award-feature__badge',
     '.social-links a',
   ];
   if (!reduceMotion && 'IntersectionObserver' in window) {
@@ -250,14 +250,17 @@ const CONFIG = {
         target.addEventListener('animationend', (event) => {
           if (event.animationName === 'popIn') target.classList.remove('pop-in');
         });
-        target.classList.add('pop-in');
+        target.classList.replace('pop-wait', 'pop-in');
       });
     }, { rootMargin: '0px 0px -12% 0px' });
-    $$(popSelectors.join(', ')).forEach((el) => popper.observe(el));
+    $$(popSelectors.join(', ')).forEach((el) => {
+      el.classList.add('pop-wait');
+      popper.observe(el);
+    });
   }
 
   /* ------------------------------------------------------------------------
-     Motion effects: scroll progress line, hero depth & gold dust, card tilt
+     Motion effects: scroll progress line, hero depth & gold dust, card light
      ------------------------------------------------------------------------ */
   if (!reduceMotion) {
     const hero = $('.hero');
@@ -409,7 +412,7 @@ const CONFIG = {
     }
     hero.appendChild(dust);
 
-    // Mouse only: hero layers shift with the pointer, cards tilt towards it
+    // Mouse only: hero layers shift with the pointer
     if (canHover) {
       hero.addEventListener('pointermove', (event) => {
         if (event.pointerType !== 'mouse') return;
@@ -420,19 +423,6 @@ const CONFIG = {
       hero.addEventListener('pointerleave', () => {
         hero.style.setProperty('--mx', '0');
         hero.style.setProperty('--my', '0');
-      });
-
-      $$('.project-card, .exp-card').forEach((card) => {
-        card.addEventListener('pointermove', (event) => {
-          if (event.pointerType !== 'mouse') return;
-          const box = card.getBoundingClientRect();
-          const x = (event.clientX - box.left) / box.width - 0.5;
-          const y = (event.clientY - box.top) / box.height - 0.5;
-          card.style.setProperty('--tilt-x', `${(-y * 6).toFixed(2)}deg`);
-          card.style.setProperty('--tilt-y', `${(x * 7).toFixed(2)}deg`);
-          card.classList.add('is-tilting');
-        });
-        card.addEventListener('pointerleave', () => card.classList.remove('is-tilting'));
       });
 
       // Soft gold light that follows the pointer across a card

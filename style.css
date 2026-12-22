@@ -1098,7 +1098,8 @@ h1, h2, h3, h4 {
   transform-origin: left;
   transition: transform 0.6s var(--ease);
 }
-.exp-card:hover { transform: translateY(-6px); border-color: transparent; box-shadow: var(--shadow); }
+/* Cards stay still on hover: moving away from the pointer at an edge makes them flicker */
+.exp-card:hover { border-color: rgba(201, 161, 74, 0.45); box-shadow: var(--shadow); }
 .exp-card:hover::before { transform: scaleX(1); }
 .exp-card__num {
   position: absolute;
@@ -1231,7 +1232,7 @@ h1, h2, h3, h4 {
   background: var(--white);
   transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
 }
-.project-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.project-card:hover { border-color: rgba(201, 161, 74, 0.45); box-shadow: var(--shadow-lg); }
 .project-card.is-entering { animation: cardIn 0.6s var(--ease-out); }
 
 .project-card__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--navy-800); }
@@ -1264,9 +1265,7 @@ h1, h2, h3, h4 {
 .project-card__type {
   right: 1rem;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(10, 26, 49, 0.72);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(10, 26, 49, 0.88);
   color: var(--white);
 }
 
@@ -1413,7 +1412,7 @@ h1, h2, h3, h4 {
   background: var(--white);
   transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.4s;
 }
-.why-item:hover { transform: translateX(6px); border-color: rgba(201, 161, 74, 0.45); box-shadow: var(--shadow); }
+.why-item:hover { border-color: rgba(201, 161, 74, 0.45); box-shadow: var(--shadow); }
 .why-item__icon {
   display: grid;
   place-items: center;
@@ -2096,7 +2095,7 @@ h1, h2, h3, h4 {
   background: rgba(255, 255, 255, 0.03);
   transition: border-color 0.3s, background-color 0.3s, transform 0.35s var(--ease);
 }
-a.contact-item:hover { transform: translateX(4px); border-color: rgba(201, 161, 74, 0.5); background: rgba(201, 161, 74, 0.06); }
+a.contact-item:hover { border-color: rgba(201, 161, 74, 0.5); background: rgba(201, 161, 74, 0.06); }
 .contact-item__icon {
   display: grid;
   place-items: center;
@@ -2400,8 +2399,7 @@ a.contact-item:hover { transform: translateX(4px); border-color: rgba(201, 161, 
 .js [data-reveal] {
   opacity: 0;
   translate: 0 32px;
-  transition: opacity 1s var(--ease-out), translate 1s var(--ease-out);
-  transition-delay: var(--reveal-delay, 0s);
+  transition: none; /* hide at once: a fade-out here made cards flicker before they appeared */
 }
 .js [data-reveal="left"] { translate: -40px 0; }
 .js [data-reveal="right"] { translate: 40px 0; }
@@ -2731,7 +2729,7 @@ a.contact-item:hover { transform: translateX(4px); border-color: rgba(201, 161, 
 /* 23. EXTRA MOTION ========================================================
    Extra reveal variants and hover polish. Uses the individual translate/scale
    properties so it never fights the existing hover transforms. */
-.js [data-reveal] { transition: opacity 1s var(--ease-out), translate 1s var(--ease-out), scale 1s var(--ease-out); transition-delay: var(--reveal-delay, 0s); }
+.js [data-reveal].is-visible { transition: opacity 1s var(--ease-out), translate 1s var(--ease-out), scale 1s var(--ease-out); transition-delay: var(--reveal-delay, 0s); }
 .js [data-reveal="zoom"] { translate: none; scale: 0.94; }
 .js [data-reveal="fade"] { translate: none; }
 .js [data-reveal].is-visible { scale: none; }
@@ -2744,8 +2742,8 @@ a.contact-item:hover { transform: translateX(4px); border-color: rgba(201, 161, 
 .stat, .social-card, .journey__list > li, .award-feature__media img, .about__img img, .why__img img, .process__img img {
   transition: translate 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out), border-color 0.45s var(--ease-out), scale 0.6s var(--ease-out);
 }
-.stat:hover, .social-card:hover { translate: 0 -6px; }
-.journey__list > li:hover { translate: 4px 0; }
+.social-card:hover { box-shadow: var(--shadow); }
+.stat:hover { background: var(--ivory); }
 .about__img, .why__img, .process__img, .award-feature__media { overflow: hidden; }
 .about__img:hover img, .why__img:hover img, .process__img:hover img, .award-feature__media:hover img { scale: 1.04; }
 .t-card { transition: border-color 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out); }
@@ -2761,7 +2759,7 @@ a.contact-item:hover { transform: translateX(4px); border-color: rgba(201, 161, 
 @keyframes modalIn { from { opacity: 0; translate: 0 24px; scale: 0.96; } to { opacity: 1; translate: none; scale: none; } }
 
 @media (hover: none) {
-  .stat:hover, .social-card:hover, .filter:hover { translate: none; }
+  .filter:hover { translate: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] { scale: none; }
@@ -2882,7 +2880,8 @@ img[src*="/khushbu-patel-"] {
    Uses the individual scale/rotate/translate properties so it never fights
    the existing transforms. */
 
-/* Pop once on scroll (script.js adds and removes .pop-in) */
+/* Pop once on scroll (script.js swaps .pop-wait for .pop-in, then takes it off) */
+.pop-wait { opacity: 0; }
 .pop-in { animation: popIn 0.8s 0.25s var(--ease-out) backwards; }
 @keyframes popIn {
   0% { opacity: 0; scale: 0.3; rotate: -25deg; }
@@ -2994,12 +2993,6 @@ img[src*="/khushbu-patel-"] {
 .hero .float-card--rating { translate: calc(var(--mx, 0) * 16px) calc(var(--my, 0) * 12px); }
 .hero .float-card--award { translate: calc(var(--mx, 0) * 12px) calc(var(--my, 0) * 14px); }
 .hero .seal { translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -12px); }
-
-.project-card.is-tilting,
-.exp-card.is-tilting {
-  transform: perspective(900px) translateY(-6px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition-duration: 0.18s, 0.5s, 0.5s;
-}
 
 /* 26. PREMIUM TOUCHES ===================================================== */
 /* Section headings rise word by word (split in script.js) */
