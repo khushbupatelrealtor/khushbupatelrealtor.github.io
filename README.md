@@ -24,7 +24,6 @@ Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It'
 | **Achievements** | Animated counters and the *Rising Star in Sales* award |
 | **Social Presence** | Top Instagram reels (sorted by views) and a WhatsApp card |
 | **Developers** | Moving strip of developer names and logos (`assets/images/developers/`). List only developers Khushbu really represents, in both copies of the list |
-| **NRI** | Buying from abroad: five steps and three questions based on the [RBI rules](https://rbi.org.in/Scripts/FAQView.aspx?Id=117) |
 | **NRI page** (`nri.html`) | Full guide for buyers abroad. Its header, footer and contact details are copies: change them here and in `index.html` together. Property rules come from the RBI FAQ and the jantri note from GARVI (read on 23 December 2026), so recheck both a few times a year. The background video (`assets/videos/ahmedabad-morning*.mp4`) is used with its maker's permission, confirmed by the site owner on 23 December 2026. The four-step form opens WhatsApp and stores nothing |
 | **Questions** | Answers to six common client questions. Keep them true to how Khushbu works |
 | **Contact** | Phone, WhatsApp, email, office address and the enquiry form |
