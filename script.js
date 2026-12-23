@@ -250,6 +250,20 @@ const CONFIG = {
   }
 
   /* ------------------------------------------------------------------------
+     Once each: the seven steps fill with gold as they are read, and a light runs round the enquiry form
+     ------------------------------------------------------------------------ */
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const light = new IntersectionObserver((entries, observer) => {
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        target.classList.add('is-lit');
+        observer.unobserve(target);
+      });
+    }, { rootMargin: '0px 0px -35% 0px' });
+    $$('.process__steps .step, .contact__form-wrap').forEach((el) => light.observe(el));
+  }
+
+  /* ------------------------------------------------------------------------
      Small icons and labels pop once when they scroll into view
      ------------------------------------------------------------------------ */
   const popSelectors = [
@@ -567,15 +581,41 @@ const CONFIG = {
 
   /* Featured projects */
   const projectStatus = $('#projects-status');
+  const projectGrid = $('#projects .projects__grid');
+  const projectMore = $('#projects-more');
+  let projectsOpen = false;
+  const shortenProjects = (on) => { // style.css shows the first 6 cards, 4 on phones
+    if (!projectGrid || !projectMore) return;
+    projectGrid.classList.toggle('is-short', on);
+    projectMore.hidden = !on;
+  };
   setupFilter({
     buttons: $$('[data-filter]'),
     items: $$('.project-card'),
     attr: 'filter',
     matches: (card, value) => card.dataset.category.split(' ').includes(value),
     onChange: (value, shown) => {
+      shortenProjects(value === 'all' && !projectsOpen);
       projectStatus.textContent = `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}`;
     },
   });
+  if (projectMore) {
+    const cards = $$('.project-card', projectGrid);
+    const moreButton = $('button', projectMore);
+    moreButton.textContent = `Show all ${cards.length} projects`;
+    moreButton.addEventListener('click', () => {
+      const firstNew = cards.find((card) => !card.offsetParent);
+      projectsOpen = true;
+      shortenProjects(false);
+      projectStatus.textContent = `Showing ${cards.length} projects`;
+      if (firstNew) $('a', firstNew).focus({ preventScroll: true });
+    });
+    shortenProjects(true);
+  }
+  // Expertise cards and footer links open the matching project filter
+  $$('[data-show]').forEach((link) => link.addEventListener('click', () => {
+    $(`[data-filter="${link.dataset.show}"]`)?.click();
+  }));
 
   /* ------------------------------------------------------------------------
      Testimonials carousel (CSS scroll-snap + buttons, dots & autoplay)
@@ -710,27 +750,87 @@ const CONFIG = {
     toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 5000);
   };
 
-  // "Schedule Site Visit" buttons pre-fill the form, keeping anything the visitor typed
-  let autoMessage = '';
-  $$('[data-site-visit]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      if (!form) return;
-      const { interest, message } = form.elements;
-      interest.value = 'Schedule a Site Visit';
-      interest.dispatchEvent(new Event('change', { bubbles: true })); // clears an old error
+  /* Shared by both enquiry forms: one question at a time, with a progress bar.
+     A step with data-need="field" must be answered first; data-error is its message. */
+  const stepForm = (formEl) => {
+    const pages = $$('.steps__page', formEl);
+    const marks = $$('.steps__bar button', formEl);
+    const errorLine = $('.steps__error', formEl);
+    const [back, next, send] = ['back', 'next', 'send'].map((name) => $(`.steps__${name}`, formEl));
+    const picked = (name) => $$(`[name="${name}"]:checked`, formEl).map((input) => input.value);
+    let step = 0;
+
+    const showStep = (index, focus = true) => {
+      formEl.style.setProperty('--from', index < step ? '-28px' : '28px');
+      step = index;
+      pages.forEach((fieldset, i) => { fieldset.hidden = i !== step; });
+      marks.forEach((mark, i) => {
+        mark.classList.toggle('is-done', i < step);
+        if (i === step) mark.setAttribute('aria-current', 'step');
+        else mark.removeAttribute('aria-current');
+      });
+      formEl.style.setProperty('--done', `${((step + 1) / pages.length) * 100}%`);
+      back.hidden = step === 0;
+      next.hidden = step === pages.length - 1;
+      send.hidden = step !== pages.length - 1;
+      errorLine.textContent = '';
+      if (focus) {
+        $('legend', pages[step]).focus({ preventScroll: true });
+        if (formEl.getBoundingClientRect().top < 0) {
+          formEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+    };
+
+    // Going back is always possible; going forward stops at the first unanswered step
+    const goToStep = (target) => {
+      const missing = pages.findIndex(({ dataset }, i) => i < target && dataset.need && !picked(dataset.need).length);
+      const stop = missing === -1 ? target : missing;
+      if (stop !== step) showStep(stop);
+      if (stop !== target) errorLine.textContent = pages[stop].dataset.error;
+    };
+    next.addEventListener('click', () => goToStep(step + 1));
+    back.addEventListener('click', () => goToStep(step - 1));
+    marks.forEach((mark, i) => mark.addEventListener('click', () => goToStep(i)));
+    formEl.addEventListener('change', () => { errorLine.textContent = ''; });
+    // Enter moves on instead of sending half an enquiry
+    formEl.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && step < pages.length - 1 && event.target.matches('input')) {
+        event.preventDefault();
+        next.click();
+      }
+    });
+    showStep(0, false);
+    formEl.classList.add('is-ready');
+
+    const choose = (name, value) => {
+      $$(`[name="${name}"]`, formEl).forEach((input) => { input.checked = input.value === value; });
+    };
+    return { picked, choose, showStep, isLast: () => step === pages.length - 1 };
+  };
+
+  if (form) {
+    const steps = stepForm(form);
+
+    // "Schedule Site Visit" buttons answer the first question. For a named project only the contact step is left.
+    let autoMessage = '';
+    $$('[data-site-visit]').forEach((trigger) => trigger.addEventListener('click', () => {
+      const { message, name } = form.elements;
       const { project } = trigger.dataset;
       const typed = message.value.replace(autoMessage, '').trim();
       autoMessage = project
         ? `I'd like to schedule a site visit for ${project}. Please share available slots.`
         : '';
       message.value = [autoMessage, typed].filter(Boolean).join('\n\n');
-      if (canHover) {
-        window.setTimeout(() => form.elements.name.focus({ preventScroll: true }), 800);
-      }
-    });
-  });
+      steps.choose('interest', 'Schedule a Site Visit');
+      steps.showStep(project ? 2 : 1, false);
+      if (canHover && project) window.setTimeout(() => name.focus({ preventScroll: true }), 800);
+    }));
+    $$('[data-interest]').forEach((link) => link.addEventListener('click', () => {
+      steps.choose('interest', link.dataset.interest);
+      steps.showStep(1, false);
+    }));
 
-  if (form) {
     const rules = {
       name: (value) => value.trim().length >= 2 || 'Please enter your full name.',
       phone: (value) => {
@@ -738,9 +838,6 @@ const CONFIG = {
         return (/^[+\d\s()-]+$/.test(value.trim()) && digits.length >= 10 && digits.length <= 15)
           || 'Please enter a valid phone number (at least 10 digits).';
       },
-      email: (value) => !value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
-        || 'Please enter a valid email address.',
-      interest: (value) => Boolean(value) || 'Please select what you are looking for.',
       consent: (value, field) => field.checked || 'Please agree so I can get back to you.',
     };
 
@@ -790,7 +887,6 @@ const CONFIG = {
       '',
       `*Name:* ${data.name}`,
       `*Phone:* ${data.phone}`,
-      data.email ? `*Email:* ${data.email}` : null,
       `*Looking for:* ${data.interest}`,
       data.budget ? `*Budget:* ${data.budget}` : null,
       data.location ? `*Preferred location:* ${data.location === 'Other' ? (data.location_other || 'Other') : data.location}` : null,
@@ -799,6 +895,7 @@ const CONFIG = {
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (!steps.isLast()) return;
 
       const fields = $$('input, select, textarea', form).filter((field) => rules[field.name]);
       const firstInvalid = fields.map((field) => (validateField(field) ? null : field)).find(Boolean);
@@ -823,6 +920,7 @@ const CONFIG = {
           });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           form.reset();
+          steps.showStep(0);
           showToast('Thank you! Your enquiry has been sent. I will get back to you shortly.');
         } catch (error) {
           showToast('Sorry, something went wrong. Please call or WhatsApp me instead.', true);
@@ -834,8 +932,7 @@ const CONFIG = {
 
       // Option B (default): open WhatsApp with the enquiry pre-filled
       window.open(whatsappLink(buildMessage(data)), '_blank', 'noopener');
-      form.reset();
-      showToast('Thank you! WhatsApp is opening with your enquiry details.');
+      showToast('WhatsApp is opening. Press send there to reach me.');
     });
   }
 
@@ -976,57 +1073,13 @@ const CONFIG = {
      ------------------------------------------------------------------------ */
   const nriForm = $('#nri-form');
   if (nriForm) {
-    const pages = $$('.steps__page', nriForm);
-    const marks = $$('.steps__bar button', nriForm);
-    const errorLine = $('.steps__error', nriForm);
-    const [back, next, send] = ['back', 'next', 'send'].map((name) => $(`.steps__${name}`, nriForm));
-    const picked = (name) => $$(`[name="${name}"]:checked`, nriForm).map((input) => input.value);
-    let step = 0;
-
-    const showStep = (index, focus = true) => {
-      step = index;
-      pages.forEach((fieldset, i) => { fieldset.hidden = i !== step; });
-      marks.forEach((mark, i) => {
-        mark.classList.toggle('is-done', i < step);
-        if (i === step) mark.setAttribute('aria-current', 'step');
-        else mark.removeAttribute('aria-current');
-      });
-      nriForm.style.setProperty('--done', `${((step + 1) / pages.length) * 100}%`);
-      back.hidden = step === 0;
-      next.hidden = step === pages.length - 1;
-      send.hidden = step !== pages.length - 1;
-      errorLine.textContent = '';
-      if (focus) {
-        $('legend', pages[step]).focus({ preventScroll: true });
-        if (nriForm.getBoundingClientRect().top < 0) {
-          nriForm.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-        }
-      }
-    };
-
-    // Going back is always possible; going forward stops at the first unanswered step
-    const goToStep = (target) => {
-      const missing = pages.findIndex(({ dataset }, i) => i < target && dataset.need && !picked(dataset.need).length);
-      const stop = missing === -1 ? target : missing;
-      if (stop !== step) showStep(stop);
-      if (stop !== target) errorLine.textContent = pages[stop].dataset.error;
-    };
-    next.addEventListener('click', () => goToStep(step + 1));
-    back.addEventListener('click', () => goToStep(step - 1));
-    marks.forEach((mark, i) => mark.addEventListener('click', () => goToStep(i)));
-    nriForm.addEventListener('change', () => { errorLine.textContent = ''; });
-    // Enter moves on instead of sending half an enquiry
-    nriForm.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && step < pages.length - 1 && event.target.matches('input')) {
-        event.preventDefault();
-        next.click();
-      }
-    });
+    const steps = stepForm(nriForm);
+    const { picked } = steps;
 
     // The "What are you buying for?" list answers the first question
     $$('[data-purpose]').forEach((link) => link.addEventListener('click', () => {
-      $$('[name="purpose"]', nriForm).forEach((input) => { input.checked = input.value === link.dataset.purpose; });
-      showStep(1, false);
+      steps.choose('purpose', link.dataset.purpose);
+      steps.showStep(1, false);
     }));
 
     const checks = {
@@ -1053,7 +1106,7 @@ const CONFIG = {
 
     nriForm.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (step < pages.length - 1) return;
+      if (!steps.isLast()) return;
       const failed = Object.keys(checks).filter((name) => !checkField(name));
       if (failed.length) { nriForm.elements[failed[0]].focus(); return; }
       const value = (name) => nriForm.elements[name].value.trim();
@@ -1072,8 +1125,6 @@ const CONFIG = {
       window.open(whatsappLink(`Hello Khushbu, I live abroad and I would like to buy property in Ahmedabad.\n\n${lines.join('\n')}`), '_blank', 'noopener');
       showToast('WhatsApp is opening. Press send there to reach me.');
     });
-    showStep(0, false);
-    nriForm.classList.add('is-ready');
   }
 
   /* ------------------------------------------------------------------------
