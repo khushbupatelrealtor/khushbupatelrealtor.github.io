@@ -163,7 +163,9 @@ const CONFIG = {
     ['.footer__brand, .footer__col', 'up', 0.1, 4],
     ['.footer > .container:not(:first-child)', 'fade', 0, 1],
     ['.areas__viewport', 'fade', 0, 1],
-    ['.nri-rules > *, .nri-guide > li, .nri-papers > li, .nri-uses > li, .nri-jantri__steps > li, .nri-services li', 'up', 0.08, 3],
+    ['.nri-guide > li, .nri-services li', 'up', 0.08, 3],
+    ['.nri-uses > li', 'up', 0.1, 4],
+    ['.tabs', 'up', 0, 1],
     ['.nri-homes > .project-card', 'up', 0.1, 3],
   ];
   // Parents that already animate as one block: tag their children instead of the parent
@@ -857,6 +859,53 @@ const CONFIG = {
     if (document.readyState === 'complete') startVideo();
     else window.addEventListener('load', startVideo, { once: true });
   }
+
+  /* ------------------------------------------------------------------------
+     Journey (nri.html): the picture follows the step being read
+     ------------------------------------------------------------------------ */
+  const journey = $('.nri-journey');
+  if (journey && 'IntersectionObserver' in window) {
+    const steps = $$('.nri-guide > li', journey);
+    const pictures = $$('.nri-journey__stage img', journey);
+    const count = $('.nri-journey__count', journey);
+    const setStep = (index) => {
+      steps.forEach((item, i) => item.classList.toggle('is-active', i === index));
+      pictures.forEach((picture, i) => picture.classList.toggle('is-active', i === index));
+      count.textContent = index + 1;
+    };
+    const watcher = new IntersectionObserver((entries) => {
+      entries.forEach(({ isIntersecting, target }) => { if (isIntersecting) setStep(steps.indexOf(target)); });
+    }, { rootMargin: '-45% 0px -54% 0px' });
+    steps.forEach((item) => watcher.observe(item));
+    journey.classList.add('is-live');
+    setStep(0);
+  }
+
+  /* ------------------------------------------------------------------------
+     Tabs  (without JavaScript every panel is simply shown)
+     ------------------------------------------------------------------------ */
+  $$('[data-tabs]').forEach((box) => {
+    const tabs = $$('[role="tab"]', box);
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+    const select = (index, focus) => {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      if (focus) tabs[index].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
+        const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (move) select((i + move + tabs.length) % tabs.length, true);
+      });
+    });
+    const linked = panels.findIndex((panel) => `#${panel.id}` === window.location.hash);
+    select(Math.max(linked, 0));
+    box.classList.add('is-live');
+  });
 
   /* ------------------------------------------------------------------------
      NRI enquiry in four steps (nri.html). Nothing is stored: the answers open as a WhatsApp message
