@@ -3363,41 +3363,7 @@ img[src*="/khushbu-patel-"] {
 .nri .section-title em { color: var(--gold-400); }
 .nri__lead { max-width: 46ch; margin: 1.5rem 0 0; font-size: 1.125rem; }
 
-.nri__steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.75rem; margin: clamp(3rem, 6vw, 5rem) 0; counter-reset: nri; }
-.nri__steps li { position: relative; padding-top: 3.25rem; counter-increment: nri; }
-.nri__steps li::before {
-  content: counter(nri);
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--gold-400);
-  font-weight: 700;
-  color: var(--navy-900);
-}
-.nri__steps li:not(:last-child)::after { content: ""; position: absolute; top: 17px; left: 36px; right: -1.75rem; height: 2px; background: rgba(201, 161, 74, 0.45); }
-.nri__steps h3 { margin-bottom: 0.5rem; font-size: 1.45rem; line-height: 1.15; color: var(--white); }
-.nri__steps p { margin: 0; font-size: 0.98rem; }
-
-.nri__faq { border-top: 1px solid var(--line-dark); interpolate-size: allow-keywords; }
-.nri .faq__item { border-color: var(--line-dark); }
-.nri .faq__item summary { color: var(--white); }
-.nri .faq__item summary:hover, .nri .faq__item[open] summary, .nri .faq__item a { color: var(--gold-300); }
-.nri .faq__item p { max-width: 75ch; }
-
-@media (max-width: 1024px) {
-  .nri__steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .nri__steps li { padding: 0.3rem 0 1.75rem 3.5rem; }
-  .nri__steps li:not(:last-child)::after { top: 36px; bottom: 0; left: 17px; right: auto; width: 2px; height: auto; }
-}
-
 /* 36. NRI PAGE (nri.html) ================================================= */
-.nri__more { margin-top: 2.5rem; }
 
 .nri-note { max-width: 68ch; margin: 1.75rem 0 0; }
 .nri-note a { color: var(--gold-700); text-decoration: underline; text-underline-offset: 3px; }
