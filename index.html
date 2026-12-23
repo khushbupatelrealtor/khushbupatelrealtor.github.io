@@ -140,6 +140,9 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.2-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-stars" viewBox="0 0 120 24">
       <g fill="currentColor" stroke="none">
@@ -553,11 +556,20 @@
           <p class="eyebrow eyebrow--light">How I Help Clients</p>
           <h2 class="section-title" id="process-title">From first enquiry to <em>final possession</em></h2>
           <p>Buying property is one of life's biggest decisions. My seven-step approach keeps it simple, transparent and stress-free, with one trusted point of contact at every stage.</p>
-          <figure class="process__img">
-            <img src="assets/images/atal-bridge.jpg" alt="Atal Bridge lit up at night over the Sabarmati river, Ahmedabad" width="1200" height="750" loading="lazy" decoding="async">
-            <figcaption>Atal Bridge, Ahmedabad</figcaption>
-          </figure>
-          <a class="btn btn--gold" href="#contact">Start Your Property Search <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          <div class="reel-row">
+            <div class="reel" id="reel">
+              <video class="reel__video" muted loop playsinline preload="none" poster="assets/images/khushbu-reel-poster.jpg" width="720" height="1280" aria-label="Khushbu Patel talking about investing in land, in Gujarati" data-src="assets/videos/khushbu-reel.mp4"></video>
+              <div class="reel__controls">
+                <button class="reel__btn" type="button" data-reel-play aria-label="Play reel"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+                <button class="reel__btn reel__btn--sound" type="button" data-reel-sound><svg class="icon" aria-hidden="true"><use href="#i-volume-off"/></svg><span>Play sound</span></button>
+              </div>
+            </div>
+            <div class="reel-row__text">
+              <h3>Investing in land</h3>
+              <p>Hear me talk about plots as an investment. Turn the sound on to listen.</p>
+              <a class="btn btn--gold" href="#contact">Start Your Search <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
         </div>
 
         <ol class="process__steps" data-reveal-group>

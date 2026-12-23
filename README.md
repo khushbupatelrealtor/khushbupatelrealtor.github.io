@@ -4,7 +4,7 @@ A single-page personal portfolio website for **Khushbu Patel**, Real Estate Chan
 
 Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It's ready to host on **GitHub Pages**.
 
-> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). The hero shows SG Highway, Ahmedabad. *How I Help* shows Atal Bridge.
+> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). The hero shows SG Highway, Ahmedabad. *How I Help* plays a reel of Khushbu.
 
 ---
 
@@ -104,12 +104,12 @@ The share image only shows in WhatsApp, Facebook and LinkedIn previews once this
 
 The hero background (`assets/images/hero-sg-highway.jpg` and the smaller `-small` copy for phones) is *SG Highway Skyline* by Kushagra140 from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SG_Highway_Skyline.jpg), CC BY-SA 4.0, cropped and darkened. The licence asks for this credit, and the site footer no longer shows it, so **replace this photo with your own soon**. The building lights in `script.js` (`FACADES`) are measured on this photo and switch off if the file name changes.
 
-*How I Help* uses `assets/images/atal-bridge.jpg`, by Pravega from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sabarmati_riverfront_and_Atal_Pedestrian_Bridge_08.jpg) (CC0, no credit needed).
+*How I Help* plays `assets/videos/khushbu-reel.mp4` (the original reel, not compressed again), with `assets/images/khushbu-reel-poster.jpg` as the still. It starts silently; visitors can pause it or turn the sound on.
 
 To use your own photo, save it in `assets/images/` and change the `src`. Compress photos with [squoosh.app](https://squoosh.app) (aim for under 300 KB).
 
 --- | --- | --- |
-| How I Help | `process__img` | Site visit, client meeting or property photo (about 900 × 560) |
+| How I Help | `reel` | Upright 9:16 video, 720 px wide, plus a still. Save it "web optimised" (faststart) so it plays while it downloads |
 
 Save the new photo in `assets/images/` and change the `src` to e.g. `assets/images/hero-bg.jpg`. Compress photos with [squoosh.app](https://squoosh.app) (aim for under 300 KB).
 

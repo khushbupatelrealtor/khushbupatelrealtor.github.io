@@ -861,6 +861,70 @@ const CONFIG = {
   }
 
   /* ------------------------------------------------------------------------
+     Reel (How I Help): downloads when it comes near, plays silently while on screen.
+     The visitor can pause it or turn the sound on. Leaving the screen silences it again.
+     ------------------------------------------------------------------------ */
+  const reel = $('#reel');
+  if (reel) {
+    const video = $('.reel__video', reel);
+    const playButton = $('[data-reel-play]', reel);
+    const soundButton = $('[data-reel-sound]', reel);
+    // browsers often report ordinary mobile data as 3g, so only 2g and data saver wait for a tap
+    let wantsPlay = !reduceMotion && !connection.saveData && !/2g/.test(connection.effectiveType || '');
+    let heard = false;
+
+    const loadReel = () => {
+      if (video.getAttribute('src')) return;
+      video.src = video.dataset.src;
+    };
+    const playReel = () => {
+      loadReel();
+      video.play().catch(() => {}); // blocked autoplay keeps the still and the play button
+    };
+    const setSound = (on) => {
+      video.muted = !on;
+      $('span', soundButton).textContent = on ? 'Mute' : 'Play sound';
+      $('use', soundButton).setAttribute('href', on ? '#i-volume' : '#i-volume-off');
+    };
+    const showState = () => {
+      playButton.setAttribute('aria-label', video.paused ? 'Play reel' : 'Pause reel');
+      $('use', playButton).setAttribute('href', video.paused ? '#i-play' : '#i-pause');
+    };
+    video.addEventListener('play', showState);
+    video.addEventListener('pause', showState);
+
+    playButton.addEventListener('click', () => {
+      wantsPlay = video.paused;
+      if (wantsPlay) playReel();
+      else video.pause();
+    });
+    soundButton.addEventListener('click', () => {
+      const on = video.muted;
+      if (on && !heard && video.readyState) video.currentTime = 0; // first listen starts at the beginning
+      heard = heard || on;
+      setSound(on);
+      if (on) { wantsPlay = true; playReel(); }
+    });
+    $$('[data-video]').forEach((button) => button.addEventListener('click', () => setSound(false)));
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting || !wantsPlay) return;
+        loadReel();
+        observer.disconnect();
+      }, { rootMargin: '400px 0px' }).observe(reel);
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) {
+          if (wantsPlay) playReel();
+        } else {
+          video.pause();
+          setSound(false);
+        }
+      }, { threshold: 0.25 }).observe(reel);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Journey (nri.html): the picture follows the step being read
      ------------------------------------------------------------------------ */
   const journey = $('.nri-journey');
