@@ -72,12 +72,13 @@ const CONFIG = {
      Phone action bar: appears once the hero buttons are gone, steps aside for the contact section
      ------------------------------------------------------------------------ */
   if ('IntersectionObserver' in window) {
-    const inView = new Set([$('.hero__cta')]);
+    const inView = new Set([$('.hero__cta')]); // every page has these buttons, only the home page has #contact
     const barWatcher = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => (isIntersecting ? inView.add(target) : inView.delete(target)));
       document.body.classList.toggle('has-action-bar', inView.size === 0);
+      document.body.classList.toggle('at-contact', inView.has($('#contact')));
     }, { rootMargin: '0px 0px -15% 0px' });
-    [$('.hero__cta'), $('#contact')].forEach((el) => barWatcher.observe(el));
+    [$('.hero__cta'), $('#contact')].filter(Boolean).forEach((el) => barWatcher.observe(el));
   }
 
   /* ------------------------------------------------------------------------
@@ -162,6 +163,8 @@ const CONFIG = {
     ['.footer__brand, .footer__col', 'up', 0.1, 4],
     ['.footer > .container:not(:first-child)', 'fade', 0, 1],
     ['.areas__viewport', 'fade', 0, 1],
+    ['.nri-rules > *, .nri-guide > li, .nri-papers > li, .nri-uses > li, .nri-jantri__steps > li, .nri-services li', 'up', 0.08, 3],
+    ['.nri-homes > .project-card', 'up', 0.1, 3],
   ];
   // Parents that already animate as one block: tag their children instead of the parent
   $$('.journey[data-reveal], .stats__grid[data-reveal], .award-feature[data-reveal]').forEach((el) => {
@@ -275,7 +278,7 @@ const CONFIG = {
      Motion effects: scroll progress line, hero depth & gold dust, card light
      ------------------------------------------------------------------------ */
   if (!reduceMotion) {
-    const hero = $('.hero');
+    const hero = $('.hero'); // home page only
     const heroBg = $('.hero__bg');
     const random = (min, max) => min + Math.random() * (max - min);
 
@@ -291,7 +294,7 @@ const CONFIG = {
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       progress.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-      if (y < hero.offsetHeight) {
+      if (hero && y < hero.offsetHeight) {
         const shift = `0 ${(y * 0.25).toFixed(1)}px`;
         heroBg.style.translate = shift;
         if (cityLights) cityLights.style.translate = shift;
@@ -423,7 +426,7 @@ const CONFIG = {
       }).observe(hero);
     };
 
-    if (heroBg.src.includes(CITY_PHOTO) && 'IntersectionObserver' in window && 'ResizeObserver' in window) {
+    if (heroBg && heroBg.src.includes(CITY_PHOTO) && 'IntersectionObserver' in window && 'ResizeObserver' in window) {
       if (heroBg.complete && heroBg.naturalWidth) setupCityLights();
       else heroBg.addEventListener('load', setupCityLights, { once: true });
     }
@@ -441,17 +444,17 @@ const CONFIG = {
         + `animation-duration:${time.toFixed(1)}s;animation-delay:-${random(0, time).toFixed(1)}s`;
       dust.appendChild(speck);
     }
-    hero.appendChild(dust);
+    if (hero) hero.appendChild(dust);
 
     // Mouse only: hero layers shift with the pointer
     if (canHover) {
-      hero.addEventListener('pointermove', (event) => {
+      hero?.addEventListener('pointermove', (event) => {
         if (event.pointerType !== 'mouse') return;
         const box = hero.getBoundingClientRect();
         hero.style.setProperty('--mx', (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
         hero.style.setProperty('--my', (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
       });
-      hero.addEventListener('pointerleave', () => {
+      hero?.addEventListener('pointerleave', () => {
         hero.style.setProperty('--mx', '0');
         hero.style.setProperty('--my', '0');
       });
@@ -832,6 +835,132 @@ const CONFIG = {
       form.reset();
       showToast('Thank you! WhatsApp is opening with your enquiry details.');
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     Background video (nri.html): loads after the page, plays only while it is on screen.
+     Visitors with reduce motion, data saver or a slow connection keep the still picture.
+     ------------------------------------------------------------------------ */
+  const heroVideo = $('.nri-hero__video');
+  const connection = navigator.connection || {};
+  const slowLink = connection.saveData || /(^|-)2g|3g/.test(connection.effectiveType || '');
+  if (heroVideo && !reduceMotion && !slowLink && 'IntersectionObserver' in window) {
+    const startVideo = () => {
+      const small = window.matchMedia('(max-width: 767px)').matches;
+      heroVideo.src = small ? heroVideo.dataset.srcSmall : heroVideo.dataset.src;
+      heroVideo.addEventListener('playing', () => heroVideo.classList.add('is-playing'), { once: true });
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) heroVideo.play().catch(() => {}); // blocked autoplay keeps the still
+        else heroVideo.pause();
+      }).observe(heroVideo);
+    };
+    if (document.readyState === 'complete') startVideo();
+    else window.addEventListener('load', startVideo, { once: true });
+  }
+
+  /* ------------------------------------------------------------------------
+     NRI enquiry in four steps (nri.html). Nothing is stored: the answers open as a WhatsApp message
+     ------------------------------------------------------------------------ */
+  const nriForm = $('#nri-form');
+  if (nriForm) {
+    const pages = $$('.steps__page', nriForm);
+    const marks = $$('.steps__bar button', nriForm);
+    const errorLine = $('.steps__error', nriForm);
+    const [back, next, send] = ['back', 'next', 'send'].map((name) => $(`.steps__${name}`, nriForm));
+    const picked = (name) => $$(`[name="${name}"]:checked`, nriForm).map((input) => input.value);
+    let step = 0;
+
+    const showStep = (index, focus = true) => {
+      step = index;
+      pages.forEach((fieldset, i) => { fieldset.hidden = i !== step; });
+      marks.forEach((mark, i) => {
+        mark.classList.toggle('is-done', i < step);
+        if (i === step) mark.setAttribute('aria-current', 'step');
+        else mark.removeAttribute('aria-current');
+      });
+      nriForm.style.setProperty('--done', `${((step + 1) / pages.length) * 100}%`);
+      back.hidden = step === 0;
+      next.hidden = step === pages.length - 1;
+      send.hidden = step !== pages.length - 1;
+      errorLine.textContent = '';
+      if (focus) {
+        $('legend', pages[step]).focus({ preventScroll: true });
+        if (nriForm.getBoundingClientRect().top < 0) {
+          nriForm.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+    };
+
+    // Going back is always possible; going forward stops at the first unanswered step
+    const goToStep = (target) => {
+      const missing = pages.findIndex(({ dataset }, i) => i < target && dataset.need && !picked(dataset.need).length);
+      const stop = missing === -1 ? target : missing;
+      if (stop !== step) showStep(stop);
+      if (stop !== target) errorLine.textContent = pages[stop].dataset.error;
+    };
+    next.addEventListener('click', () => goToStep(step + 1));
+    back.addEventListener('click', () => goToStep(step - 1));
+    marks.forEach((mark, i) => mark.addEventListener('click', () => goToStep(i)));
+    nriForm.addEventListener('change', () => { errorLine.textContent = ''; });
+    // Enter moves on instead of sending half an enquiry
+    nriForm.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && step < pages.length - 1 && event.target.matches('input')) {
+        event.preventDefault();
+        next.click();
+      }
+    });
+
+    // The "What are you buying for?" list answers the first question
+    $$('[data-purpose]').forEach((link) => link.addEventListener('click', () => {
+      $$('[name="purpose"]', nriForm).forEach((input) => { input.checked = input.value === link.dataset.purpose; });
+      showStep(1, false);
+    }));
+
+    const checks = {
+      name: (field) => field.value.trim().length >= 2 || 'Please enter your full name.',
+      phone: (field) => {
+        const digits = field.value.replace(/\D/g, '');
+        return (/^[+\d\s()-]+$/.test(field.value.trim()) && digits.length >= 8 && digits.length <= 15)
+          || 'Please enter your number with the country code.';
+      },
+      email: (field) => !field.value.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(field.value.trim())
+        || 'Please enter a valid email address.',
+      consent: (field) => field.checked || 'Please agree so I can get back to you.',
+    };
+    const checkField = (name) => {
+      const field = nriForm.elements[name];
+      const result = checks[name](field);
+      field.setAttribute('aria-invalid', String(result !== true));
+      $(`#${field.id}-err`, nriForm).textContent = result === true ? '' : result;
+      return result === true;
+    };
+    nriForm.addEventListener('input', (event) => {
+      if (event.target.getAttribute('aria-invalid') === 'true') checkField(event.target.name);
+    });
+
+    nriForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (step < pages.length - 1) return;
+      const failed = Object.keys(checks).filter((name) => !checkField(name));
+      if (failed.length) { nriForm.elements[failed[0]].focus(); return; }
+      const value = (name) => nriForm.elements[name].value.trim();
+      const lines = [
+        ['Name', value('name')],
+        ['Phone', value('phone')],
+        ['Email', value('email')],
+        ['Living in', value('country')],
+        ['Buying', picked('purpose').join('')],
+        ['Property type', picked('type').join(', ')],
+        ['Areas', picked('area').join(', ')],
+        ['Budget', picked('budget').join('')],
+        ['When', picked('timeline').join('')],
+        ['Best time to call (my local time)', value('calltime')],
+      ].filter(([, answer]) => answer).map(([label, answer]) => `*${label}:* ${answer}`);
+      window.open(whatsappLink(`Hello Khushbu, I live abroad and I would like to buy property in Ahmedabad.\n\n${lines.join('\n')}`), '_blank', 'noopener');
+      showToast('WhatsApp is opening. Press send there to reach me.');
+    });
+    showStep(0, false);
+    nriForm.classList.add('is-ready');
   }
 
   /* ------------------------------------------------------------------------
