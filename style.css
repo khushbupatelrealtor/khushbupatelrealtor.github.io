@@ -1168,22 +1168,6 @@ h1, h2, h3, h4 {
   top: calc(72px + 2rem);
 }
 .process__intro > p { max-width: 46ch; margin-top: 1.25rem; }
-.process__img {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  margin: 2rem 0;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
-}
-.process__img::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(201, 161, 74, 0.3);
-  border-radius: inherit;
-}
-.process__img img { width: 100%; height: 100%; object-fit: cover; }
 
 .step {
   display: grid;
@@ -2739,13 +2723,13 @@ a.contact-item:hover { border-color: rgba(201, 161, 74, 0.5); background: rgba(2
 @keyframes headerIn { from { opacity: 0; translate: 0 -100%; } to { opacity: 1; translate: none; } }
 
 /* Gentle hover lift for blocks that had none */
-.stat, .social-card, .journey__list > li, .award-feature__media img, .about__img img, .why__img img, .process__img img {
+.stat, .social-card, .journey__list > li, .award-feature__media img, .about__img img, .why__img img {
   transition: translate 0.45s var(--ease-out), box-shadow 0.45s var(--ease-out), border-color 0.45s var(--ease-out), scale 0.6s var(--ease-out);
 }
 .social-card:hover { box-shadow: var(--shadow); }
 .stat:hover { background: var(--ivory); }
-.about__img, .why__img, .process__img, .award-feature__media { overflow: hidden; }
-.about__img:hover img, .why__img:hover img, .process__img:hover img, .award-feature__media:hover img { scale: 1.04; }
+.about__img, .why__img, .award-feature__media { overflow: hidden; }
+.about__img:hover img, .why__img:hover img, .award-feature__media:hover img { scale: 1.04; }
 .t-card { transition: border-color 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out); }
 .t-card:hover { border-color: rgba(201, 161, 74, 0.45); box-shadow: 0 18px 50px -24px rgba(201, 161, 74, 0.45); }
 .filter { transition: color 0.3s, border-color 0.3s, background 0.3s, translate 0.3s var(--ease-out); }
@@ -3305,17 +3289,27 @@ img[src*="/khushbu-patel-"] {
   .hero__stats { max-width: none; padding: 1.25rem 1.1rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius); background: rgba(10, 26, 49, 0.78); }
 }
 
-/* 33. HOW I HELP PHOTO: Atal Bridge ======================================= */
-.process__img figcaption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  padding: 2.5rem 1.25rem 0.9rem;
-  background: linear-gradient(transparent, rgba(5, 14, 28, 0.85));
-  font-size: 0.9rem;
-  color: var(--white);
+/* 33. HOW I HELP REEL ===================================================== */
+.reel-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: clamp(1.5rem, 2.5vw, 2.25rem); margin-top: 2rem; }
+/* height follows the window, so the whole reel fits beside the steps while they scroll */
+.reel { position: relative; overflow: hidden; height: clamp(340px, calc(100vh - 430px), 560px); aspect-ratio: 9 / 16; border-radius: 24px; background: var(--navy-950); box-shadow: var(--shadow-lg); }
+.reel::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(201, 161, 74, 0.45); border-radius: inherit; pointer-events: none; }
+.reel__video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.reel__controls { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; z-index: 1; display: flex; justify-content: space-between; gap: 0.5rem; }
+.reel__btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 44px; height: 44px; border-radius: var(--radius-pill); background: rgba(5, 14, 28, 0.78); font-size: 0.875rem; font-weight: 600; white-space: nowrap; color: var(--white); transition: background-color 0.3s, color 0.3s; }
+.reel__btn .icon { width: 18px; height: 18px; }
+.reel__btn--sound { padding: 0 1rem; background: var(--gold-400); color: var(--navy-900); }
+.reel__btn:hover { background: var(--gold-300); color: var(--navy-900); }
+.reel-row__text h3 { font-size: clamp(1.6rem, 2.2vw, 2rem); line-height: 1.1; color: var(--white); }
+.reel-row__text p { margin: 0.6rem 0 1.5rem; }
+.reel-row__text .btn { padding-inline: 1.4rem; }
+@media (max-width: 1024px) { .reel { height: 560px; } }
+@media (min-width: 1025px) and (max-width: 1279px) { .reel-row__text .btn { width: 100%; padding: 0.6rem 1rem; white-space: normal; } }
+/* short windows: let the column scroll, so the reel's buttons are never cut off */
+@media (min-width: 1025px) and (max-height: 800px) { .process__intro { position: static; } }
+@media (max-width: 767px) {
+  .reel-row { grid-template-columns: minmax(0, 1fr); }
+  .reel { width: min(100%, 310px); height: auto; margin-inline: auto; }
 }
 
 /* 34. DEVELOPERS (moving strip of logo cards) ============================= */
