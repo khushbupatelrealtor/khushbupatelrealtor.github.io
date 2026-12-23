@@ -15,13 +15,13 @@ Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It'
 | **Hero** | Name, role, call-to-action buttons, quick stats and portrait |
 | **Proof band** | Award, lines from real Google reviews and the video review, right under the hero |
 | **Areas I Serve** | Scrolling list of 21 Ahmedabad areas (pauses on hover) |
-| **About** | Introduction, highlights and the *My Professional Journey* timeline |
-| **My Expertise** | Residential, commercial, investment, land & plots, luxury and NRI services |
-| **How I Help** | Seven-step process from first enquiry to possession |
-| **Featured Projects** | 12 projects with filters (Residential / Luxury / Commercial / Land & Plots), WhatsApp **Enquire** and **Site Visit** buttons |
+| **About** | Short introduction, three promises and *My work in numbers* |
+| **My Expertise** | Two niches only: Residential, and Land & Plots. The "From" prices repeat the lowest ones in Featured Projects |
+| **How I Help** | Four-step process from first enquiry to possession |
+| **Featured Projects** | 12 projects with filters (Residential / Luxury / Commercial / Land & Plots), WhatsApp **Enquire** and **Site Visit** buttons. Computers show 6 first; phones swipe through all of them |
 | **Why Work With Me** | Zero brokerage on new properties, every current offer and more |
 | **Client Testimonials** | 10 slides: real client reviews (Google, WhatsApp, event board), one video review and an appreciation from her boss |
-| **Achievements** | Animated counters and the *Rising Star in Sales* award |
+| **Achievements** | The *Rising Star in Sales* award |
 | **Social Presence** | Top Instagram reels (sorted by views) and a WhatsApp card |
 | **Developers** | Moving strip of developer names and logos (`assets/images/developers/`). List only developers Khushbu really represents, in both copies of the list |
 | **NRI page** (`nri.html`) | Full guide for buyers abroad. Its header, footer and contact details are copies: change them here and in `index.html` together. Property rules come from the RBI FAQ and the jantri note from GARVI (read on 23 December 2026), so recheck both a few times a year. The background video (`assets/videos/ahmedabad-morning*.mp4`) is used with its maker's permission, confirmed by the site owner on 23 December 2026. The four-step form opens WhatsApp and stores nothing |
@@ -109,7 +109,7 @@ The hero background (`assets/images/hero-sg-highway.jpg` and the smaller `-small
 To use your own photo, save it in `assets/images/` and change the `src`. Compress photos with [squoosh.app](https://squoosh.app) (aim for under 300 KB).
 
 --- | --- | --- |
-| How I Help | `reel` | Upright 9:16 video, 720 px wide, plus a still. Save it "web optimised" (faststart) so it plays while it downloads |
+| How I Help | `clip` | Upright 9:16 video, 720 px wide, plus a still. Save it "web optimised" (faststart) so it plays while it downloads |
 
 Save the new photo in `assets/images/` and change the `src` to e.g. `assets/images/hero-bg.jpg`. Compress photos with [squoosh.app](https://squoosh.app) (aim for under 300 KB).
 

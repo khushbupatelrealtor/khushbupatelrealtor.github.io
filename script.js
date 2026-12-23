@@ -148,7 +148,8 @@ const CONFIG = {
   const autoReveal = [
     ['.section-head > *', 'up', 0.1, 4],
     ['.about__content > *', 'up', 0.08, 8],
-    ['.journey__head, .journey__list > li', 'up', 0.08, 6],
+    ['.focus > li', 'up', 0.12, 2],
+    ['.numbers__title', 'up', 0, 1],
     ['.process__intro > *', 'up', 0.1, 6],
     ['.filters', 'up', 0, 1],
     ['.projects__grid > .project-card', 'up', 0.1, 3],
@@ -169,7 +170,7 @@ const CONFIG = {
     ['.nri-homes > .project-card', 'up', 0.1, 3],
   ];
   // Parents that already animate as one block: tag their children instead of the parent
-  $$('.journey[data-reveal], .stats__grid[data-reveal], .award-feature[data-reveal]').forEach((el) => {
+  $$('.stats__grid[data-reveal], .award-feature[data-reveal]').forEach((el) => {
     el.removeAttribute('data-reveal');
   });
   autoReveal.forEach(([selector, variant, step, perRow]) => {
@@ -250,7 +251,7 @@ const CONFIG = {
   }
 
   /* ------------------------------------------------------------------------
-     Once each: the seven steps fill with gold as they are read, and a light runs round the enquiry form
+     Once each: the steps fill with gold as they are read, and a light runs round the enquiry form
      ------------------------------------------------------------------------ */
   if (!reduceMotion && 'IntersectionObserver' in window) {
     const light = new IntersectionObserver((entries, observer) => {
@@ -267,8 +268,8 @@ const CONFIG = {
      Small icons and labels pop once when they scroll into view
      ------------------------------------------------------------------------ */
   const popSelectors = [
-    '.hl-icon', '.exp-card__icon', '.step__title .icon', '.why-item__icon', '.stat__icon',
-    '.award__icon', '.contact-item__icon', '.social-card__icon', '.wa-badge', '.journey__year',
+    '.hl-icon', '.step__title .icon', '.why-item__icon', '.stat__icon',
+    '.contact-item__icon', '.social-card__icon', '.wa-badge',
     '.t-card__avatar', '.award-feature__badge',
     '.social-links a',
   ];
@@ -476,7 +477,7 @@ const CONFIG = {
       });
 
       // Soft gold light that follows the pointer across a card
-      $$('.exp-card, .why-item, .social-card').forEach((card) => {
+      $$('.why-item, .social-card').forEach((card) => {
         card.classList.add('has-spotlight');
         card.addEventListener('pointermove', (event) => {
           const box = card.getBoundingClientRect();
@@ -584,7 +585,7 @@ const CONFIG = {
   const projectGrid = $('#projects .projects__grid');
   const projectMore = $('#projects-more');
   let projectsOpen = false;
-  const shortenProjects = (on) => { // style.css shows the first 6 cards, 4 on phones
+  const shortenProjects = (on) => { // style.css shows the first 6 cards; phones swipe through all of them
     if (!projectGrid || !projectMore) return;
     projectGrid.classList.toggle('is-short', on);
     projectMore.hidden = !on;
@@ -596,6 +597,7 @@ const CONFIG = {
     matches: (card, value) => card.dataset.category.split(' ').includes(value),
     onChange: (value, shown) => {
       shortenProjects(value === 'all' && !projectsOpen);
+      projectGrid.scrollTo({ left: 0, behavior: 'instant' });
       projectStatus.textContent = `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}`;
     },
   });
@@ -611,8 +613,15 @@ const CONFIG = {
       if (firstNew) $('a', firstNew).focus({ preventScroll: true });
     });
     shortenProjects(true);
+
+    // Phones: a gold line shows how far the row has been swiped
+    projectGrid.addEventListener('scroll', () => cards.forEach(finishReveal), { once: true, passive: true });
+    projectGrid.addEventListener('scroll', () => {
+      const room = projectGrid.scrollWidth - projectGrid.clientWidth;
+      if (room > 0) projectGrid.parentElement.style.setProperty('--swiped', (projectGrid.scrollLeft / room).toFixed(3));
+    }, { passive: true });
   }
-  // Expertise cards and footer links open the matching project filter
+  // Expertise tiles and footer links open the matching project filter
   $$('[data-show]').forEach((link) => link.addEventListener('click', () => {
     $(`[data-filter="${link.dataset.show}"]`)?.click();
   }));
