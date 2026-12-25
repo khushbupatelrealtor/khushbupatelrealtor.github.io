@@ -3651,3 +3651,25 @@ legend + .steps__label { margin-top: 0; }
   .focus img, .focus a::after, .focus .icon { transition: none; }
   .focus a:hover img { scale: none; }
 }
+
+/* 40. ROOM FOR THE NETLIFY BADGE ==========================================
+   Netlify can place a "Powered by Netlify" badge in the bottom right corner (199 x 61 px, above everything).
+   While it is on the page, the contact buttons make room for it. Without it, nothing here applies. */
+html:has(#nl-badge-frame) .wa-float { bottom: 4.75rem; }
+html:has(#nl-badge-frame) .to-top { bottom: calc(4.75rem + 74px); }
+html:has(#nl-badge-frame) .footer__bottom { padding-bottom: 5rem; }
+@media (max-width: 1024px) {
+  html:has(#nl-badge-frame) .footer__bottom { padding-bottom: 10rem; }
+  /* the open menu is a little tighter, so its button and phone number end above the badge */
+  html:has(#nl-badge-frame) .mobile-menu { padding: calc(var(--header-h) + 0.75rem) var(--gutter) 5rem; }
+  html:has(#nl-badge-frame) .mobile-menu__list a { padding-block: 0.55rem; }
+  html:has(#nl-badge-frame) .mobile-menu__footer { gap: 0.7rem; padding-top: 1.25rem; }
+}
+@media (max-width: 767px) {
+  /* WhatsApp and Site Visit share the first row, Call sits beside the badge */
+  html:has(#nl-badge-frame) .action-bar { grid-template-columns: 1fr 1fr; padding-bottom: max(13px, env(safe-area-inset-bottom, 0px)); }
+  html:has(#nl-badge-frame) .action-bar a:first-child { grid-area: 2 / 1 / auto / -1; margin-right: 195px; }
+  html:has(#nl-badge-frame) .toast { bottom: 5rem; }
+  html:has(#nl-badge-frame) .has-action-bar .to-top { bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px)); }
+  html:has(#nl-badge-frame) .has-action-bar .toast { bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
+}
