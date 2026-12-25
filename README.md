@@ -4,7 +4,7 @@ A single-page personal portfolio website for **Khushbu Patel**, Real Estate Chan
 
 Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It's ready to host on **GitHub Pages**.
 
-> **Live address:** the site is set up for `https://khushbupatelrealtor.github.io/` (GitHub account `khushbupatelrealtor`, repository `khushbupatelrealtor.github.io`). The hero shows SG Highway, Ahmedabad. *How I Help* plays a reel of Khushbu.
+> **Live address:** `https://khushbupatelrealtor.com/`, hosted on Netlify from the `main` branch of the GitHub repository `khushbupatelrealtor/khushbupatelrealtor.github.io`. GitHub Pages also serves a copy at `https://khushbupatelrealtor.github.io/`; its canonical link points to the `.com` address. The hero shows SG Highway, Ahmedabad. *How I Help* plays a reel of Khushbu.
 
 ---
 
@@ -91,9 +91,10 @@ Then open <http://localhost:8080>. (Opening `index.html` by double-click also wo
 
 ### 1. Website address
 
-The address is already set to `https://khushbupatelrealtor.github.io/`, so create the GitHub repository with exactly the name **`khushbupatelrealtor.github.io`**. If you use a different repository name or a custom domain, Find & Replace that address with the new one (VS Code: `Cmd/Ctrl + Shift + H`). It appears in:
+The address is set to `https://khushbupatelrealtor.com/`. If the domain ever changes, Find & Replace it with the new one (VS Code: `Cmd/Ctrl + Shift + H`). It appears in:
 
 - `index.html`: canonical link, Open Graph / Twitter tags (including the share image) and the JSON-LD block
+- `nri.html`: canonical link and Open Graph tags
 - `robots.txt` and `sitemap.xml`
 
 Update `<lastmod>` in `sitemap.xml` when you make big content changes.
@@ -190,14 +191,18 @@ git push -u origin main
 Then enable Pages as in step 3 above.
 
 
-### Custom domain (e.g. `khushbupatel.in`)
+### Custom domain: Netlify and Spaceship
 
-1. In the repository go to **Settings → Pages → Custom domain**, type your domain and save.
-2. At your domain provider, add DNS records:
-   - For the root domain, four **A** records: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - For `www`, a **CNAME** record pointing to `khushbupatelrealtor.github.io`
-3. Tick **Enforce HTTPS** once it becomes available.
-4. Use the custom domain as the website address in [Before you launch → step 1](#1-website-address).
+`khushbupatelrealtor.com` is registered at Spaceship and points to the Netlify project `illustrious-chaja-6c0af0`. DNS records at Spaceship:
+
+| Type | Host | Value |
+| --- | --- | --- |
+| CNAME | `@` | `apex-loadbalancer.netlify.com` |
+| CNAME | `www` | `illustrious-chaja-6c0af0.netlify.app` |
+
+Netlify creates and renews the HTTPS certificate (Let's Encrypt) itself, so leave **Use your own certificate** empty. It needs both records above.
+
+Netlify can show a **Powered by Netlify** badge in the bottom right corner. Section 40 of `style.css` moves the contact buttons clear of it while it is there. To switch it off: **Project configuration → General → Powered by Netlify badge** (some free teams need a paid plan for this).
 
 ---
 
