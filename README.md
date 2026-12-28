@@ -25,6 +25,7 @@ Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It'
 | **Social Presence** | Top Instagram reels (sorted by views) and a WhatsApp card |
 | **Developers** | Moving strip of developer names and logos (`assets/images/developers/`). List only developers Khushbu really represents, in both copies of the list |
 | **NRI page** (`nri.html`) | Full guide for buyers abroad. Its header, footer and contact details are copies: change them here and in `index.html` together. Property rules come from the RBI FAQ and the jantri note from GARVI (read on 23 December 2026), so recheck both a few times a year. The background video (`assets/videos/ahmedabad-morning*.mp4`) is used with its maker's permission, confirmed by the site owner on 23 December 2026. The four-step form opens WhatsApp and stores nothing |
+| **Area pages** (`plots-near-ahmedabad.html`, `flats-vaishnodevi-shantigram.html`) | Written for searches such as "plots in Sanand" or "flats in Chharodi". Prices, sizes and projects repeat the home page cards, so change both together. Header, footer and enquiry form are copies too. Linked from *My Expertise*, the footers and `sitemap.xml` |
 | **Questions** | Answers to six common client questions. Keep them true to how Khushbu works |
 | **Contact** | Phone, WhatsApp, email, office address and the enquiry form in three short steps |
 
@@ -47,6 +48,9 @@ Built with plain **HTML, CSS and JavaScript**: no frameworks, no build step. It'
 ```
 khushbu-patel-portfolio/
 ├── index.html              ← all page content, SEO tags & structured data
+├── nri.html                ← guide for buyers abroad
+├── plots-near-ahmedabad.html           ← area page: plots
+├── flats-vaishnodevi-shantigram.html   ← area page: flats
 ├── style.css               ← design, layout, animations, responsive rules
 ├── script.js               ← interactions + CONFIG (WhatsApp number, form endpoint)
 ├── README.md
@@ -94,7 +98,7 @@ Then open <http://localhost:8080>. (Opening `index.html` by double-click also wo
 The address is set to `https://khushbupatelrealtor.com/`. If the domain ever changes, Find & Replace it with the new one (VS Code: `Cmd/Ctrl + Shift + H`). It appears in:
 
 - `index.html`: canonical link, Open Graph / Twitter tags (including the share image) and the JSON-LD block
-- `nri.html`: canonical link and Open Graph tags
+- `nri.html`, `plots-near-ahmedabad.html`, `flats-vaishnodevi-shantigram.html`: canonical link, Open Graph tags and (area pages) the breadcrumb JSON-LD
 - `robots.txt` and `sitemap.xml`
 
 Update `<lastmod>` in `sitemap.xml` when you make big content changes.
