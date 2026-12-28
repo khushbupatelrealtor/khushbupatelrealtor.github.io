@@ -3252,7 +3252,7 @@ img[src*="/khushbu-patel-"] {
 .nri-facts li { padding: clamp(1.25rem, 2.4vw, 2rem); }
 .nri-facts li + li { border-left: 1px solid rgba(201, 161, 74, 0.25); }
 .nri-facts strong { display: block; font-family: var(--font-display); font-size: clamp(2.1rem, 3.4vw, 3rem); font-weight: 600; line-height: 1; color: var(--gold-400); font-variant-numeric: lining-nums; }
-.nri-facts span { display: block; margin-top: 0.5rem; }
+.nri-facts li > span { display: block; margin-top: 0.5rem; }
 @media (max-width: 767px) {
   .nri-hero { min-height: 0; padding-top: calc(var(--header-h) + 1.5rem); }
   .nri-hero::before { background: linear-gradient(0deg, var(--navy-950) 0%, rgba(10, 26, 49, 0.78) 45%, rgba(10, 26, 49, 0.72) 100%); }
