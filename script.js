@@ -168,6 +168,8 @@ const CONFIG = {
     ['.nri-uses > li', 'up', 0.1, 4],
     ['.tabs', 'up', 0, 1],
     ['.nri-homes > .project-card', 'up', 0.1, 3],
+    ['.place > *', 'up', 0.12, 2],
+    ['.checks > li', 'up', 0.08, 3],
   ];
   // Parents that already animate as one block: tag their children instead of the parent
   $$('.stats__grid[data-reveal], .award-feature[data-reveal]').forEach((el) => {

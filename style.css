@@ -3673,3 +3673,104 @@ html:has(#nl-badge-frame) .footer__bottom { padding-bottom: 5rem; }
   html:has(#nl-badge-frame) .has-action-bar .to-top { bottom: calc(8.75rem + env(safe-area-inset-bottom, 0px)); }
   html:has(#nl-badge-frame) .has-action-bar .toast { bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* 41. AREA PAGES (plots-near-ahmedabad.html, flats-vaishnodevi-shantigram.html) ===
+   They also use .nri-facts, .nri-homes, .faq, .project-card and the home page's enquiry form */
+.area-hero { overflow: hidden; padding-top: calc(var(--header-h) + clamp(2rem, 5vw, 4rem)); background: var(--navy-900); color: var(--on-dark); }
+.area-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-bottom: clamp(2.25rem, 5vw, 4rem); }
+.crumbs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; font-size: 0.95rem; font-weight: 600; color: var(--gold-400); }
+.crumbs a { color: var(--on-dark); text-decoration: underline; text-underline-offset: 3px; }
+.crumbs a:hover { color: var(--gold-300); }
+.area-hero h1 { max-width: 17ch; font-size: clamp(2.6rem, 4.7vw, 4.2rem); line-height: 1.04; letter-spacing: -0.02em; color: var(--white); text-wrap: balance; }
+.area-hero h1 em { color: var(--gold-400); }
+.area-hero__lead { max-width: 46ch; margin: 1.5rem 0 1.9rem; font-size: 1.15rem; }
+.area-hero__photo { position: relative; margin: 0; }
+.area-hero__photo::before { content: ""; position: absolute; inset: 1.1rem -1.1rem -1.1rem 1.1rem; border: 1px solid rgba(201, 161, 74, 0.55); border-radius: var(--radius-lg); }
+.area-hero__photo img { position: relative; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--radius-lg); }
+.area-hero__photo figcaption { position: absolute; left: 1rem; bottom: 1rem; padding: 0.5rem 1rem; border-radius: var(--radius-pill); background: rgba(5, 14, 28, 0.86); font-size: 0.9rem; font-weight: 600; color: var(--white); }
+.area-hero .nri-facts strong { font-size: clamp(1.9rem, 3vw, 2.7rem); }
+
+/* Everything on one small table */
+.glance { background: var(--ivory); }
+.glance__table { width: 100%; margin-top: 2.25rem; border-collapse: collapse; }
+.glance__table th, .glance__table td { padding: 1.15rem 1rem; border-bottom: 1px solid rgba(14, 27, 46, 0.16); text-align: left; vertical-align: top; }
+.glance__table th:first-child { padding-left: 0; }
+.glance__table thead th { padding-block: 0.7rem; border-bottom: 2px solid var(--gold-500); font-size: 0.92rem; font-weight: 700; color: var(--muted); }
+.glance__table tbody th a { font-size: 1.1rem; font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold-500); text-underline-offset: 4px; }
+.glance__table tbody th a:hover { color: var(--gold-700); }
+.glance__table small { display: block; margin-top: 0.2rem; font-size: 0.95rem; font-weight: 500; color: var(--muted); }
+.glance__table td { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.glance__table td:last-child { font-weight: 700; color: var(--gold-700); }
+.glance .projects__note { margin-top: 1.25rem; font-size: 0.9rem; }
+
+/* One area at a time */
+.place { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(1.75rem, 5vw, 5rem); scroll-margin-top: calc(var(--header-h) + 1rem); }
+.place + .place { margin-top: clamp(3rem, 7vw, 6rem); }
+.place:nth-child(even) > img { order: 2; }
+.place > img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-lg); }
+.place h2 { font-size: clamp(2rem, 3.6vw, 3rem); }
+.place__by { margin: 0.5rem 0 1.1rem; font-weight: 700; color: var(--gold-700); }
+.place__text > p:not(.place__by) { margin: 0; font-size: 1.075rem; }
+.place dl { margin: 1.5rem 0; border-top: 1px solid rgba(14, 27, 46, 0.16); }
+.place dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid rgba(14, 27, 46, 0.16); }
+.place dt { color: var(--muted); }
+.place dd { margin: 0; font-weight: 700; color: var(--ink); }
+.place__go { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.place__go .btn { min-width: 150px; }
+.place__go .btn--outline .icon { color: #1DA851; }
+
+.villa-plots { padding-top: 0; scroll-margin-top: var(--header-h); }
+.villa-plots__lead { max-width: 60ch; margin: 1.1rem 0 0; font-size: 1.075rem; }
+.villa-plots .nri-homes { margin-bottom: 0; }
+
+/* Bedrooms against projects */
+.sizes { background: var(--ivory); }
+.sizes__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(2rem, 6vw, 5.5rem); }
+.sizes__grid p { max-width: 42ch; margin: 1.25rem 0 1.75rem; font-size: 1.075rem; }
+.sizes__table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sizes__table th, .sizes__table td { padding: 1rem 0.5rem; border-bottom: 1px solid rgba(14, 27, 46, 0.16); text-align: center; }
+.sizes__table thead th { padding-top: 0; border-bottom: 2px solid var(--gold-500); font-weight: 700; line-height: 1.3; vertical-align: bottom; color: var(--ink); }
+.sizes__table tbody th { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; text-align: left; white-space: nowrap; color: var(--ink); }
+.sizes__table .yes { display: inline-block; min-width: 3.5rem; padding: 0.3rem 0.8rem; border-radius: var(--radius-pill); background: var(--navy-900); font-weight: 700; color: var(--gold-300); }
+.sizes__table .no { color: var(--muted); }
+
+/* Checks before paying */
+.checks-section { background: var(--navy-950); color: var(--on-dark); }
+.checks-section .section-title { color: var(--white); }
+.checks-section .section-title em { color: var(--gold-400); }
+.checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.75rem, 3.5vw, 3rem); margin-top: clamp(2.25rem, 4vw, 3.25rem); counter-reset: check; }
+.checks li { padding-top: 1.15rem; border-top: 1px solid rgba(201, 161, 74, 0.5); counter-increment: check; }
+.checks h3 { display: flex; align-items: baseline; gap: 0.7rem; font-size: 1.6rem; color: var(--white); }
+.checks h3::before { content: counter(check); color: var(--gold-400); font-variant-numeric: lining-nums; }
+.checks p { margin: 0.6rem 0 0; }
+.checks a { color: var(--gold-300); text-decoration: underline; text-underline-offset: 3px; }
+.checks__note { margin: 2.25rem 0 0; font-size: 0.95rem; }
+
+/* Home page: links to the area pages, under the two tiles */
+.focus__more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1rem; margin-top: 1.75rem; }
+
+@media (max-width: 1024px) {
+  .area-hero__grid, .sizes__grid { grid-template-columns: minmax(0, 1fr); }
+  .area-hero h1 { max-width: 18ch; }
+  .area-hero__photo { margin-right: 1.1rem; }
+  .area-hero__photo img { aspect-ratio: 16 / 9; }
+  .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .area-hero h1 { font-size: clamp(2.3rem, 10.5vw, 3rem); }
+  body:has(.area-hero) .wa-float { opacity: 0; visibility: hidden; } /* the first screen has its own WhatsApp button, then the bar takes over */
+  .glance__table th, .glance__table td { padding: 0.95rem 0.6rem; }
+  .glance__table th:first-child { width: 44%; }
+  .glance__table td:last-child { padding-right: 0; }
+  .glance__table tbody th a { font-size: 1rem; }
+  .glance__table small { font-size: 0.86rem; }
+  .glance__table td { font-size: 0.95rem; }
+  .place { grid-template-columns: minmax(0, 1fr); }
+  .place:nth-child(even) > img { order: 0; }
+  .place > img { aspect-ratio: 16 / 10; }
+  .place__go .btn { flex: 1 1 40%; min-width: 0; }
+  .checks { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .sizes__table thead th { font-size: 0.88rem; }
+  .sizes__table tbody th { font-size: 1.3rem; }
+  .focus__more .btn { width: 100%; }
+}
